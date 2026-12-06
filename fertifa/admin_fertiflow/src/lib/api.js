@@ -1,5 +1,5 @@
 export const API_BASE = (
-  import.meta.env.VITE_API_BASE_URL || "/api/admin/"
+  import.meta.env.VITE_API_BASE_URL || "/api/"
 ).replace(/\/$/, "");
 
 export const SESSION_EXPIRED_EVENT = "admin:session-expired";
