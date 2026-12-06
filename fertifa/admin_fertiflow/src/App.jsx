@@ -59,7 +59,7 @@ export default function App() {
     if (token) {
       // Endpoint logout backend bersifat stateless; abaikan kegagalan jaringan.
       try {
-        await fetch(`${import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api"}/admin/logout`, {
+        await fetch(`${import.meta.env.VITE_API_BASE_URL || "/api/admin"}/logout`, {
           method: "POST",
           headers: {
             Accept: "application/json",
