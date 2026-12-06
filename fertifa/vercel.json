@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "admin_backend_next": {
+      "root": "admin_backend_next",
+      "framework": "nextjs"
+    },
+    "admin_fertiflow": {
+      "root": "admin_fertiflow",
+      "framework": "vite"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": { "service": "admin_backend_next" }
+    },
+    {
+      "source": "/(.*)",
+      "destination": { "service": "admin_fertiflow" }
+    }
+  ]
+}
