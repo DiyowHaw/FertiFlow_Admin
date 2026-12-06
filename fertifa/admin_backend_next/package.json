@@ -19,6 +19,9 @@
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
+  "overrides": {
+    "jose": "^5.9.6"
+  },
   "description": "Backend API pengganti Laravel. Frontend admin tetap memakai Vite/React di `../admin_fertiflow`.",
   "main": "proxy.js",
   "directories": {
