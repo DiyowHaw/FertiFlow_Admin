@@ -1,0 +1,410 @@
+/* Gaya khusus halaman Data Scanning.
+   Kerangka, sidebar, topbar, font, dan tema memakai dashboard.css. */
+
+/* ---------- Banner sumber kurva ---------- */
+.scan-source {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 18px;
+  border-style: dashed;
+  margin-bottom: 20px;
+}
+
+.scan-source-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.scan-source-text strong {
+  color: var(--ink);
+}
+
+.scan-csv-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+/* ---------- 4 kartu metrik model ---------- */
+.scan-kpi-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 20px;
+}
+
+.scan-kpi-grid .stat-label {
+  font-size: 13px;
+}
+
+.scan-kpi-grid .stat-value {
+  font-size: 26px;
+}
+
+.scan-kpi-grid .stat-note {
+  font-size: 12px;
+}
+
+/* ---------- Dua kartu grafik ---------- */
+.scan-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.scan-charts .panel {
+  min-width: 0;
+}
+
+.scan-chart-wrap {
+  position: relative;
+}
+
+.scan-chart-tooltip {
+  top: 10px;
+  min-width: 160px;
+}
+
+.scan-chart-tooltip.left-side {
+  transform: translateX(-100%);
+}
+
+.scan-chart-tooltip .tooltip-row {
+  line-height: 1.7;
+}
+
+/* ---------- Kartu hasil & tabel ---------- */
+.scan-section {
+  margin-top: 22px;
+}
+
+.scan-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.scan-card-head .pg-title {
+  margin-top: 0;
+}
+
+.scan-card-head .pg-sub {
+  margin-bottom: 0;
+}
+
+/* ---------- Ringkasan masalah vs sehat ---------- */
+.scan-boxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.scan-box {
+  border: 1px solid;
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.scan-box--issue {
+  background: var(--warn-soft);
+  border-color: color-mix(in srgb, var(--warn) 35%, var(--line));
+}
+
+.scan-box--healthy {
+  background: var(--brand-soft);
+  border-color: color-mix(in srgb, var(--brand) 35%, var(--line));
+}
+
+.app[data-theme="dark"] .scan-box--issue {
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  border-color: color-mix(in srgb, var(--warn) 32%, transparent);
+}
+
+.app[data-theme="dark"] .scan-box--healthy {
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
+  border-color: color-mix(in srgb, var(--brand) 32%, transparent);
+}
+
+.scan-box-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.scan-box-value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 4px 0 2px;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.scan-box-value span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.scan-issue {
+  color: var(--warn);
+}
+
+.scan-healthy {
+  color: var(--brand-strong);
+}
+
+.scan-box-pct {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- Bar bertumpuk & legenda ---------- */
+.scan-stacked-bar {
+  display: flex;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--track);
+}
+
+.scan-stacked-issue {
+  height: 100%;
+  background: var(--warn);
+  transition: width 0.3s ease;
+}
+
+.scan-stacked-healthy {
+  height: 100%;
+  background: var(--brand);
+  transition: width 0.3s ease;
+}
+
+.scan-legend {
+  margin: 12px 0 16px;
+}
+
+/* ---------- Rincian per kondisi ---------- */
+.scan-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scan-breakdown-row {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 14px;
+}
+
+.scan-breakdown-label {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.scan-breakdown-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--track);
+}
+
+.scan-breakdown-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.scan-breakdown-fill--issue {
+  background: var(--warn);
+}
+
+.scan-breakdown-fill--healthy {
+  background: var(--brand);
+}
+
+.scan-breakdown-count {
+  text-align: right;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.scan-footnote {
+  margin-top: 16px;
+  font-size: 13px;
+}
+
+/* ---------- Tabel harian ---------- */
+.scan-table {
+  min-width: 900px;
+}
+
+.scan-table tbody tr {
+  cursor: default;
+}
+
+.scan-table td {
+  white-space: nowrap;
+}
+
+.scan-date {
+  font-size: 13px !important;
+  color: var(--muted);
+}
+
+.scan-num {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Pagination tabel harian ---------- */
+.scan-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.scan-pagination-info {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.scan-pagination-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scan-pagination-page {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.scan-pagination .btn-outline:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.scan-pagination .btn-outline:disabled:hover {
+  background: var(--card);
+}
+
+/* Warna pill kondisi menyesuaikan desain halaman scanning */
+.scan-table .pill--off {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.scan-table .pill--off .pill-dot {
+  background: var(--warn);
+}
+
+/* ---------- Modal hapus ---------- */
+.scan-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.scan-mini {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 76px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.scan-mini-label {
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.scan-mini-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ---------- Toast ---------- */
+.scan-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 1200;
+  transform: translateX(-50%);
+  padding: 13px 22px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--card);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  animation: scan-toast-in 0.2s ease-out;
+}
+
+@keyframes scan-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* ---------- Responsif ---------- */
+@media (max-width: 1100px) {
+  .scan-charts {
+    grid-template-columns: 1fr;
+  }
+
+  .scan-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .scan-source,
+  .scan-card-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .scan-kpi-grid,
+  .scan-boxes,
+  .scan-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .scan-breakdown-row {
+    grid-template-columns: 100px minmax(0, 1fr) 52px;
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-toast {
+    animation: none;
+  }
+}

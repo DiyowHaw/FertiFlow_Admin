@@ -1,0 +1,81 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    // Admin frontend memakai Next.js API + Admin SDK, jadi rules ini
+    // terutama untuk aplikasi client lain yang memakai Firebase langsung.
+    match /admin/{adminId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isAdmin()
+        || (request.auth != null && request.auth.uid == resource.data.auth_uid);
+      allow write: if isAdmin();
+    }
+
+    match /aktivitas_sensor/{sensorId} {
+      allow read: if isAdmin() || request.auth != null;
+      allow write: if isAdmin();
+    }
+
+    match /data_scanning/{scanId} {
+      allow read: if isAdmin() || request.auth != null;
+      allow write: if isAdmin();
+    }
+
+    // Data lahan milik pengguna, direferensikan lewat field `id_user`.
+    match /data_lahan/{landId} {
+      allow read: if isAdmin() || request.auth != null;
+      allow write: if isAdmin();
+    }
+
+    match /data_training/{docId} {
+      allow read: if isAdmin() || request.auth != null;
+      allow write: if isAdmin();
+    }
+
+    match /riwayat_hapus_pengguna/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /riwayat_hapus_data_scanning/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /kritik_saran/{docId} {
+      allow read, write: if isAdmin();
+      allow create: if request.auth != null;
+    }
+
+    // Pesan saran dari landing page. Isi `saran` bersifat read-only:
+    // admin hanya membaca, dan tidak boleh mengubah/menghapus dokumen.
+    match /saran/{docId} {
+      allow read: if isAdmin();
+      allow create: if true;
+      allow update, delete: if false;
+    }
+
+    // Status baca & tanggapan admin disimpan terpisah supaya isi `saran`
+    // tidak pernah berubah.
+    match /saran_admin/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Tabel registrasi akun pengguna: nama lengkap, email, password (hash).
+    // Pendaftaran boleh membuat dokumen baru, tetapi hanya admin yang bisa
+    // membaca, mengubah, atau menghapus datanya.
+    match /registrasi_pengguna/{docId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if true;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

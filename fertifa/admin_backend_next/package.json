@@ -1,0 +1,30 @@
+{
+  "name": "fertiflow-admin-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "start": "next start -p 3001",
+    "seed": "node scripts/seed.mjs",
+    "migrate:lands": "node scripts/migrate-lands.mjs",
+    "backfill:passwords": "node scripts/backfill-passwords.mjs",
+    "test:email": "node --env-file=.env.local scripts/test-email.mjs",
+    "test:email:real": "node --env-file=.env.local scripts/test-email.mjs --real"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1",
+    "next": "16.4.6",
+    "nodemailer": "^10.6.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "description": "Backend API pengganti Laravel. Frontend admin tetap memakai Vite/React di `../admin_fertiflow`.",
+  "main": "proxy.js",
+  "directories": {
+    "lib": "lib"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

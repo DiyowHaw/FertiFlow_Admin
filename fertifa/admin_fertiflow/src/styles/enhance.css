@@ -1,0 +1,1346 @@
+/* =====================================================================
+   FertiFlow Admin — lapisan desain & animasi
+   Menyelaraskan tampilan React dengan admin statis di folder
+   "C:\backup project\fertif" (sidebar melayang, panel kaca, kartu
+   beraksen hijau, KPI berwarna, dan animasi halus).
+   File ini dimuat paling akhir agar menimpa aturan dasar.
+   ===================================================================== */
+
+/* ---------- Token tambahan (terang) ---------- */
+.app {
+  --bg-2: #e6f4ee;
+  --teal: #0aa5a5;
+  --brand: #10b981;
+  --brand-strong: #047857;
+  --brand-soft: #d1fae5;
+  --surface: var(--card);
+  --edge: color-mix(in srgb, var(--brand) 28%, var(--line));
+  --sh-1: 0 1px 2px rgba(6, 78, 59, 0.08), 0 6px 14px -6px rgba(6, 78, 59, 0.18),
+    0 18px 36px -20px rgba(6, 78, 59, 0.28);
+  --sh-2: 0 2px 4px rgba(6, 78, 59, 0.1), 0 12px 26px -10px rgba(6, 78, 59, 0.28),
+    0 28px 50px -26px rgba(6, 78, 59, 0.38);
+  --float-sh: 0 1px 2px rgba(6, 78, 59, 0.06), 0 4px 14px -6px rgba(6, 78, 59, 0.2);
+  --t1: color-mix(in srgb, var(--brand) 5%, var(--card));
+  --t2: color-mix(in srgb, var(--brand) 11%, var(--card));
+  --t3: color-mix(in srgb, var(--teal) 10%, var(--card));
+  --t4: color-mix(in srgb, var(--brand) 17%, var(--card));
+  --warn: #ea580c;
+  --warn-soft: #ffedd5;
+  --amber: #f59e0b;
+  --amber-soft: #fef3c7;
+  --violet: #8b5cf6;
+  --sky: #0ea5e9;
+  --sky-soft: #e0f2fe;
+  --scrim: rgba(6, 30, 24, 0.55);
+}
+
+/* ---------- Token tambahan (gelap) ---------- */
+.app[data-theme="dark"] {
+  --bg-2: #0f201b;
+  --teal: #2dd4bf;
+  --brand: #34d399;
+  --brand-strong: #6ee7b7;
+  --brand-soft: #123a2e;
+  --edge: color-mix(in srgb, var(--brand) 28%, var(--line));
+  --sh-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 18px -8px rgba(0, 0, 0, 0.55);
+  --sh-2: 0 2px 4px rgba(0, 0, 0, 0.45), 0 16px 32px -12px rgba(0, 0, 0, 0.7);
+  --float-sh: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 14px -6px rgba(0, 0, 0, 0.6);
+  --t1: color-mix(in srgb, var(--brand) 5%, var(--card));
+  --t2: color-mix(in srgb, var(--brand) 11%, var(--card));
+  --t3: color-mix(in srgb, var(--teal) 10%, var(--card));
+  --t4: color-mix(in srgb, var(--brand) 17%, var(--card));
+  --warn: #fb923c;
+  --warn-soft: #3a2314;
+  --amber: #fbbf24;
+  --amber-soft: #3a2e10;
+  --violet: #a78bfa;
+  --sky: #0284c7;
+  --sky-soft: #0c2a3a;
+  --scrim: rgba(0, 0, 0, 0.65);
+}
+
+/* ---------- Latar halaman ---------- */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #e6f4ee;
+}
+
+.app {
+  background: linear-gradient(
+      155deg,
+      var(--bg-2) 0%,
+      var(--bg) 70%,
+      color-mix(in srgb, var(--brand-soft) 70%, var(--bg)) 100%
+    )
+    fixed;
+  background-color: var(--bg-2);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.app[data-theme="dark"] {
+  background: linear-gradient(
+      155deg,
+      var(--bg-2) 0%,
+      var(--bg) 48%,
+      color-mix(in srgb, var(--brand-soft) 70%, var(--bg)) 100%
+    )
+    fixed;
+  background-color: var(--bg-2);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brand) 30%, transparent);
+  color: var(--ink);
+}
+
+/* ---------- Kerangka melayang (desktop) ---------- */
+@media (min-width: 861px) {
+  .app {
+    grid-template-columns: 272px minmax(0, 1fr);
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 14px;
+    height: calc(100dvh - 28px);
+    margin: 14px 0 14px 14px;
+    padding: 1.15rem 1rem;
+    border: 1px solid var(--edge);
+    border-right: 1px solid var(--edge);
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--sidebar) 78%, var(--brand-soft));
+    box-shadow: var(--float-sh);
+    backdrop-filter: blur(8px);
+  }
+
+  .app[data-theme="dark"] .sidebar {
+    background: color-mix(in srgb, var(--sidebar) 88%, var(--card));
+  }
+
+  .main {
+    height: calc(100dvh - 28px);
+    margin: 14px 14px 14px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: color-mix(in srgb, var(--card) 55%, var(--bg));
+    border: 1px solid var(--edge);
+    border-radius: 22px;
+    box-shadow: var(--float-sh);
+  }
+
+  .app[data-theme="dark"] .main {
+    background: color-mix(in srgb, var(--card) 72%, var(--bg));
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    height: auto;
+    min-height: 64px;
+    padding: 0.55rem 1.25rem;
+    background: color-mix(in srgb, var(--card) 72%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--edge) 60%, transparent);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  }
+
+  .content {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 1.4rem 1.5rem 2.6rem;
+  }
+
+  .topbar .topbar-logout {
+    display: none;
+  }
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.brand-logo {
+  filter: drop-shadow(0 4px 10px rgba(6, 78, 59, 0.18));
+  transition: transform 0.3s ease;
+}
+
+.brand:hover .brand-logo {
+  transform: translateY(-1px) scale(1.02);
+}
+
+.nav-section {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.nav-item {
+  position: relative;
+  overflow: hidden;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.nav-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 18px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, var(--brand), var(--teal));
+  opacity: 0;
+  transform: translateY(-50%) scaleY(0.3);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.nav-item:hover {
+  transform: translateX(2px);
+}
+
+.nav-item.is-active {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  box-shadow: var(--sh-1);
+}
+
+.nav-item.is-active::before {
+  opacity: 1;
+  transform: translateY(-50%) scaleY(1);
+}
+
+.nav-item.is-active svg {
+  transform: scale(1.06);
+}
+
+.nav-item svg {
+  transition: transform 0.2s ease;
+}
+
+.nav-chevron {
+  transition: transform 0.25s ease;
+}
+
+.nav-sub {
+  animation: ff-slide-down 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.sidebar-foot {
+  background: color-mix(in srgb, var(--card) 45%, transparent);
+  border-color: var(--edge);
+  box-shadow: var(--sh-1);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.foot-dot {
+  background: var(--amber);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--amber) 55%, transparent);
+  animation: ff-pulse-dot 2.4s ease-out infinite;
+}
+
+.side-logout {
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.side-logout:hover {
+  transform: translateX(2px);
+}
+
+/* ---------- Topbar ---------- */
+.topbar-title {
+  letter-spacing: -0.2px;
+}
+
+.topbar-logo {
+  display: none;
+  height: 30px;
+  width: auto;
+  object-fit: contain;
+}
+
+.topbar-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-outline {
+  box-shadow: 0 1px 2px rgba(6, 78, 59, 0.06);
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.btn-outline:hover {
+  border-color: var(--edge);
+  transform: translateY(-1px);
+  box-shadow: var(--sh-1);
+}
+
+.btn-outline:active {
+  transform: translateY(0);
+}
+
+.btn-icon svg {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.btn-icon:hover svg {
+  transform: rotate(18deg) scale(1.06);
+}
+
+/* ---------- Judul halaman ---------- */
+.page-eyebrow {
+  letter-spacing: 0.01em;
+}
+
+.page-title {
+  position: relative;
+  padding-bottom: 14px;
+  letter-spacing: -0.8px;
+}
+
+.page-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 58px;
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--brand), var(--teal));
+  box-shadow: 0 4px 10px -4px var(--brand);
+  animation: ff-grow-x 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transform-origin: left;
+}
+
+/* ---------- Kartu ---------- */
+.card {
+  position: relative;
+  border-color: var(--edge);
+  box-shadow: var(--sh-1);
+  transition: box-shadow 0.22s ease, transform 0.22s ease, border-color 0.22s ease,
+    background 0.22s ease;
+}
+
+.content > .card {
+  animation: ff-fade-up 0.5s ease-out both;
+}
+
+.content > .card:nth-of-type(1) { animation-delay: 0.06s; }
+.content > .card:nth-of-type(2) { animation-delay: 0.12s; }
+.content > .card:nth-of-type(3) { animation-delay: 0.18s; }
+.content > .card:nth-of-type(4) { animation-delay: 0.24s; }
+
+.card::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -1px;
+  bottom: -1px;
+  height: auto;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--brand), var(--teal));
+  opacity: 0.9;
+  -webkit-mask: linear-gradient(#000 0 4px, transparent 4px);
+  mask: linear-gradient(#000 0 4px, transparent 4px);
+}
+
+.card:hover {
+  box-shadow: var(--sh-2);
+  transform: translateY(-2px);
+}
+
+.card:has(.table-wrap) {
+  overflow: visible;
+}
+
+.card.login-card::before,
+.scan-source::before {
+  display: none;
+}
+
+/* Kartu statistik: nuansa hijau berbeda per posisi */
+.stats > .card:nth-child(1) {
+  background: linear-gradient(150deg, var(--t4), var(--card) 78%);
+}
+
+.stats > .card:nth-child(2) {
+  background: linear-gradient(150deg, var(--t3), var(--card) 78%);
+}
+
+.stats > .card:nth-child(3) {
+  background: linear-gradient(150deg, var(--t2), var(--card) 78%);
+}
+
+.stats > .card:nth-child(4) {
+  background: linear-gradient(150deg, var(--t1), var(--card) 78%);
+}
+
+.stats > .card:nth-child(1)::before {
+  background: var(--brand);
+}
+
+.stats > .card:nth-child(2)::before {
+  background: var(--teal);
+}
+
+.stats > .card:nth-child(3)::before {
+  background: linear-gradient(90deg, var(--brand), var(--teal));
+}
+
+.stats > .card:nth-child(4)::before {
+  background: linear-gradient(90deg, var(--teal), var(--brand));
+}
+
+/* Kartu Data Scanning Model: 4 warna aksen sesuai admin.css */
+.scan-kpi-grid > .stat:nth-child(1) {
+  --kc: #000000;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--brand) 18%, var(--card)), var(--card) 78%);
+}
+.scan-kpi-grid > .stat:nth-child(2) {
+  --kc: #000000;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--brand) 12%, var(--card)), var(--card) 78%);
+}
+.scan-kpi-grid > .stat:nth-child(3) {
+  --kc: #000000;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--brand) 12%, var(--card)), var(--card) 78%);
+}
+.scan-kpi-grid > .stat:nth-child(4) {
+  --kc: #000000;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--brand) 12%, var(--card)), var(--card) 78%);
+}
+.scan-kpi-grid > .stat::before {
+  background: linear-gradient(90deg, var(--brand), var(--teal));
+  opacity: 1;
+}
+.scan-kpi-grid > .stat .stat-value {
+  color: var(--kc);
+}
+
+/* Kartu "Belum dibaca" di Saran & Masukan: aksen merah */
+.stats:has(+ .sm-list-card) > .stat:nth-child(2)::before {
+  background: var(--danger);
+  opacity: 1;
+}
+.stats:has(+ .sm-list-card) > .stat:nth-child(2) .stat-value {
+  color: var(--danger);
+}
+.stats:has(+ .sm-list-card) > .stat:nth-child(2) {
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--line));
+  background: linear-gradient(150deg, color-mix(in srgb, var(--danger) 9%, var(--card)), var(--card) 78%);
+}
+
+/* Kartu besar: sapuan tipis di bagian atas */
+.content > .card {
+  background: linear-gradient(180deg, var(--t1), var(--card) 170px);
+}
+
+.content > .card:nth-of-type(even) {
+  background: linear-gradient(180deg, var(--t3), var(--card) 170px);
+}
+
+.panels > .card:nth-child(1) {
+  background: linear-gradient(180deg, var(--t1), var(--card) 170px);
+}
+
+.panels > .card:nth-child(2) {
+  background: linear-gradient(180deg, var(--t3), var(--card) 170px);
+}
+
+.panel-title,
+.card-h h3 {
+  color: color-mix(in srgb, var(--brand-strong) 82%, var(--ink));
+}
+
+/* ---------- KPI ---------- */
+.stat {
+  overflow: hidden;
+}
+.content .stat {
+  animation: ff-fade-up 0.5s ease-out both;
+}
+.stats > .stat:nth-child(1) { animation-delay: 0.05s; }
+.stats > .stat:nth-child(2) { animation-delay: 0.1s; }
+.stats > .stat:nth-child(3) { animation-delay: 0.15s; }
+.stats > .stat:nth-child(4) { animation-delay: 0.2s; }
+
+.stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  --kc: var(--brand);
+  background: linear-gradient(135deg, var(--kc), color-mix(in srgb, var(--kc) 62%, #fff));
+  color: #fff;
+  box-shadow: 0 8px 16px -6px var(--kc);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease;
+}
+
+.stat--sky {
+  --kc: var(--sky);
+}
+
+.stat--green {
+  --kc: var(--brand);
+}
+
+.stat--red {
+  --kc: var(--danger);
+}
+
+.stat--soil {
+  --kc: var(--amber);
+}
+
+.stat--temp {
+  --kc: var(--warn);
+}
+
+.stat--hum {
+  --kc: var(--sky);
+}
+
+.stat--sky .stat-icon {
+  background: linear-gradient(135deg, var(--sky), color-mix(in srgb, var(--sky) 45%, #fff));
+  color: #fff;
+  box-shadow: 0 8px 16px -6px var(--sky);
+}
+
+.stat--green .stat-icon {
+  background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 55%, #fff));
+  color: #fff;
+  box-shadow: 0 8px 16px -6px var(--brand);
+}
+
+.stat--red .stat-icon {
+  background: linear-gradient(135deg, var(--danger), color-mix(in srgb, var(--danger) 55%, #fff));
+  color: #fff;
+  box-shadow: 0 8px 16px -6px var(--danger);
+}
+
+.stat--soil .stat-icon {
+  background: linear-gradient(135deg, var(--amber), var(--amber));
+  color: #fff;
+  box-shadow: 0 8px 16px -6px var(--amber);
+}
+
+.stat--temp .stat-icon {
+  background: linear-gradient(135deg, var(--warn), color-mix(in srgb, var(--warn) 55%, #fff));
+  color: #fff;
+  box-shadow: 0 8px 16px -6px var(--warn);
+}
+
+.stat--hum .stat-icon {
+  background: linear-gradient(135deg, var(--sky), color-mix(in srgb, var(--sky) 45%, #fff));
+  color: #fff;
+  box-shadow: 0 8px 16px -6px var(--sky);
+}
+
+.ff-sensor-stats .stat--soil {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--amber) 14%, var(--card)), var(--card) 78%);
+  border-color: color-mix(in srgb, var(--amber) 22%, var(--line));
+}
+.ff-sensor-stats .stat--temp {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--warn) 13%, var(--card)), var(--card) 78%);
+  border-color: color-mix(in srgb, var(--warn) 22%, var(--line));
+}
+.ff-sensor-stats .stat--hum {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--sky) 13%, var(--card)), var(--card) 78%);
+  border-color: color-mix(in srgb, var(--sky) 22%, var(--line));
+}
+.ff-sensor-stats .stat--soil::before { background: var(--amber); opacity: 1; }
+.ff-sensor-stats .stat--temp::before { background: var(--warn); opacity: 1; }
+.ff-sensor-stats .stat--hum::before { background: var(--sky); opacity: 1; }
+.ff-sensor-stats .stat--soil .stat-value { color: var(--amber); }
+.ff-sensor-stats .stat--temp .stat-value { color: var(--warn); }
+.ff-sensor-stats .stat--hum .stat-value { color: var(--sky); }
+.app[data-theme="dark"] .ff-sensor-stats .stat--soil .stat-value { color: var(--amber); }
+.app[data-theme="dark"] .ff-sensor-stats .stat--temp .stat-value { color: color-mix(in srgb, var(--warn) 55%, #fff); }
+.app[data-theme="dark"] .ff-sensor-stats .stat--hum .stat-value { color: color-mix(in srgb, var(--sky) 45%, #fff); }
+
+.app[data-theme="dark"] .stat--sky .stat-icon {
+  background: linear-gradient(135deg, var(--sky), color-mix(in srgb, var(--sky) 45%, #fff));
+  color: #fff;
+  box-shadow: 0 8px 16px -6px rgba(14, 165, 233, 0.7);
+}
+
+.app[data-theme="dark"] .stat--green .stat-icon {
+  background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 55%, #fff));
+  color: var(--on-brand);
+  box-shadow: 0 8px 16px -6px rgba(16, 185, 129, 0.7);
+}
+
+.app[data-theme="dark"] .stat--red .stat-icon {
+  background: linear-gradient(135deg, var(--danger), color-mix(in srgb, var(--danger) 55%, #fff));
+  color: #fff;
+  box-shadow: 0 8px 16px -6px rgba(220, 38, 38, 0.7);
+}
+
+.app[data-theme="dark"] .stat--soil .stat-icon {
+  background: linear-gradient(135deg, var(--amber), var(--amber));
+  color: #fff;
+  box-shadow: 0 8px 16px -6px rgba(180, 83, 9, 0.7);
+}
+.app[data-theme="dark"] .stat--temp .stat-icon {
+  background: linear-gradient(135deg, var(--warn), color-mix(in srgb, var(--warn) 55%, #fff));
+  color: #fff;
+  box-shadow: 0 8px 16px -6px rgba(234, 88, 12, 0.7);
+}
+.app[data-theme="dark"] .stat--hum .stat-icon {
+  background: linear-gradient(135deg, var(--sky), color-mix(in srgb, var(--sky) 45%, #fff));
+  color: #fff;
+  box-shadow: 0 8px 16px -6px rgba(2, 132, 199, 0.7);
+}
+
+.stat:hover .stat-icon {
+  transform: translateY(-2px) rotate(-4deg) scale(1.04);
+}
+
+.stat:active {
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--brand) 16%, transparent),
+    0 16px 32px -10px color-mix(in srgb, var(--brand) 55%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+
+.stat-value {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.6px;
+}
+
+.stat-link {
+  transition: color 0.16s ease, transform 0.16s ease;
+}
+
+.stat-link:hover {
+  transform: translateX(2px);
+}
+
+/* ---------- Filter & segmented ---------- */
+.pg-filter,
+.segmented,
+.ff-segmented-control {
+  box-shadow: inset 0 1px 2px rgba(6, 78, 59, 0.04);
+}
+
+.pg-filter button,
+.segmented button,
+.ff-seg-btn {
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.pg-filter button:hover,
+.segmented button:hover,
+.ff-seg-btn:hover {
+  color: var(--brand-strong);
+}
+
+.pg-filter button.is-active,
+.segmented button.is-active,
+.ff-seg-btn.active {
+  box-shadow: 0 2px 6px -2px rgba(6, 78, 59, 0.25);
+}
+
+/* Tombol filter yang menyala: gradien hijau tua -> teal */
+.pg-filter button.is-active,
+.segmented button.is-active,
+.ff-seg-btn.active {
+  background: linear-gradient(135deg, var(--brand) 0%, var(--teal) 100%);
+  color: #fff;
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--brand) 70%, transparent);
+}
+
+.pg-filter button.is-active:hover,
+.segmented button.is-active:hover,
+.ff-seg-btn.active:hover {
+  color: #fff;
+}
+
+/* ---------- Tabel ---------- */
+.table tbody tr {
+  transition: background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.table tbody tr:hover {
+  background: color-mix(in srgb, var(--brand) 6%, var(--card));
+}
+
+.table tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--brand);
+}
+
+.table tbody tr:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+
+.table th {
+  background: color-mix(in srgb, var(--card) 92%, var(--brand-soft));
+}
+
+/* ---------- Pil status ---------- */
+.pill {
+  transition: transform 0.16s ease;
+}
+
+.pill--on .pill-dot {
+  animation: ff-pulse-dot 2.6s ease-out infinite;
+}
+
+/* ---------- Tombol ---------- */
+.btn,
+.sm-btn-primary,
+.sm-btn-cancel,
+.au-btn-primary,
+.btn-submit {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease,
+    filter 0.16s ease, border-color 0.16s ease;
+}
+
+.btn:hover,
+.sm-btn-primary:hover,
+.sm-btn-cancel:hover,
+.au-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn:active,
+.sm-btn-primary:active,
+.sm-btn-cancel:active,
+.au-btn-primary:active:not(:disabled),
+.btn-submit:active {
+  transform: translateY(0);
+}
+
+.btn-danger:hover,
+.sm-btn-primary:hover,
+.btn-submit:hover {
+  box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--brand) 70%, #000);
+}
+
+.icon-btn,
+.sm-row-btn,
+.act-btn,
+.dialog-close,
+.sm-modal-close {
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease,
+    transform 0.16s ease;
+}
+
+.icon-btn:hover,
+.sm-row-btn:hover,
+.act-btn:hover,
+.dialog-close:hover,
+.sm-modal-close:hover {
+  transform: translateY(-1px);
+}
+
+/* ---------- Saklar akses ---------- */
+.switch {
+  box-shadow: inset 0 1px 3px rgba(6, 78, 59, 0.18);
+}
+
+.switch-knob {
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.16s ease;
+}
+
+.switch:active .switch-knob {
+  width: 25px;
+}
+
+.switch.is-on {
+  background: linear-gradient(100deg, var(--brand), var(--teal));
+  box-shadow: 0 4px 12px -4px rgba(16, 185, 129, 0.65);
+}
+
+/* ---------- Dialog & scrim ---------- */
+.backdrop,
+.sm-scrim {
+  background: var(--scrim);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  animation: ff-fade-in 0.18s ease both;
+}
+
+.dialog {
+  box-shadow: 0 30px 80px -20px rgba(6, 60, 45, 0.55), 0 0 0 1px var(--edge);
+  animation: ff-pop-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.sm-modal {
+  box-shadow: 0 30px 80px -20px rgba(6, 60, 45, 0.55), 0 0 0 1px var(--edge);
+  animation: ff-pop-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.app[data-theme="dark"] .dialog,
+.app[data-theme="dark"] .sm-modal {
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.75), 0 0 0 1px var(--edge);
+}
+
+/* ---------- Toast ---------- */
+.pg-toast,
+.sm-toast,
+.scan-toast,
+.rp-toast {
+  animation: ff-toast-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* ---------- Grafik ---------- */
+.chart-svg .line {
+  stroke-dasharray: 3000;
+  stroke-dashoffset: 3000;
+  animation: ff-draw 1.3s ease-out 0.1s forwards;
+}
+
+.ff-chart-svg > path {
+  stroke-dasharray: 3000;
+  stroke-dashoffset: 3000;
+  animation: ff-draw 1.25s ease-out 0.1s forwards;
+}
+
+.ff-chart-svg > path:nth-of-type(2) {
+  animation-delay: 0.22s;
+}
+
+.ff-chart-svg > path:nth-of-type(3) {
+  animation-delay: 0.34s;
+}
+
+.tooltip,
+.ff-chart-tooltip {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: var(--sh-2);
+}
+
+/* ---------- Data Scanning ---------- */
+.scan-box {
+  box-shadow: var(--sh-1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: ff-fade-up 0.45s ease-out 0.08s both;
+}
+
+.scan-box:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sh-2);
+}
+
+.scan-box--issue {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--warn) 10%, var(--card)), var(--card) 80%);
+}
+
+.scan-box--healthy {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--brand) 10%, var(--card)), var(--card) 80%);
+}
+
+.app[data-theme="dark"] .scan-box--issue {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--warn) 16%, transparent), color-mix(in srgb, var(--warn) 6%, transparent));
+}
+
+.app[data-theme="dark"] .scan-box--healthy {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--brand) 16%, transparent), color-mix(in srgb, var(--brand) 6%, transparent));
+}
+
+.scan-stacked-issue,
+.scan-stacked-healthy,
+.scan-breakdown-fill {
+  transform-origin: left;
+  animation: ff-grow-x 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.scan-mini,
+.ff-metric-box {
+  box-shadow: 0 1px 2px rgba(6, 78, 59, 0.06);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.scan-mini:hover,
+.ff-metric-box:hover {
+  transform: translateY(-2px);
+  border-color: var(--edge);
+  box-shadow: var(--sh-1);
+}
+
+/* ---------- Sensor & riwayat ---------- */
+.ff-sensor-dialog .dialog-title {
+  letter-spacing: -0.4px;
+}
+
+.ff-seg-btn.active {
+  animation: ff-pop-soft 0.2s ease both;
+}
+
+.rp-retention,
+.hist-note {
+  box-shadow: 0 6px 16px -12px color-mix(in srgb, var(--amber) 55%, transparent);
+}
+
+/* ---------- Tambah pengguna ---------- */
+.au-step {
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease,
+    transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.au-step--active {
+  box-shadow: 0 6px 16px -10px rgba(16, 185, 129, 0.65);
+  animation: ff-pop-soft 0.24s ease both;
+}
+
+.au-step--done:hover {
+  transform: translateY(-1px);
+}
+
+.au-input:focus,
+.au-textarea:focus,
+.field-input:focus,
+.sm-reply-form textarea:focus {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+
+.au-summary,
+.au-toggle-card,
+.facts {
+  box-shadow: 0 1px 2px rgba(6, 78, 59, 0.05);
+}
+
+/* Card di dalam dialog (detail pengguna & tambah pengguna) */
+.ud-info,
+.ud-map-card,
+.au-toggle-card,
+.au-summary {
+  box-shadow: 0 10px 24px -16px rgba(6, 78, 59, 0.38),
+    0 2px 6px -4px rgba(6, 78, 59, 0.12);
+}
+
+.au-map {
+  box-shadow: inset 0 0 0 1px rgba(6, 78, 59, 0.04);
+}
+
+.au-map-marker-dot {
+  position: relative;
+  animation: ff-pin-drop 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.au-map-marker-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--danger) 55%, transparent);
+  animation: ff-ping 1.8s ease-out infinite;
+}
+
+/* ---------- Login ---------- */
+.login-page {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 500px at 12% 0%, color-mix(in srgb, var(--brand) 22%, transparent), transparent 60%),
+    radial-gradient(800px 520px at 100% 100%, color-mix(in srgb, var(--teal) 20%, transparent), transparent 62%),
+    linear-gradient(155deg, var(--bg-2) 0%, var(--bg) 48%, color-mix(in srgb, var(--brand-soft) 70%, var(--bg)) 100%);
+}
+
+.login-page::before,
+.login-page::after {
+  content: "";
+  position: absolute;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.login-page::before {
+  top: -140px;
+  right: -80px;
+  background: color-mix(in srgb, var(--brand) 50%, transparent);
+  animation: ff-float 13s ease-in-out infinite alternate;
+}
+
+.login-page::after {
+  bottom: -160px;
+  left: -100px;
+  background: color-mix(in srgb, var(--teal) 42%, transparent);
+  animation: ff-float 16s ease-in-out infinite alternate-reverse;
+}
+
+.login-wrap {
+  position: relative;
+  z-index: 1;
+  animation: ff-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.login-card {
+  position: relative;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 4px rgba(6, 78, 59, 0.06), 0 24px 60px -24px rgba(6, 78, 59, 0.45);
+  overflow: hidden;
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.login-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--brand), var(--teal));
+}
+
+.login-card:hover {
+  box-shadow: 0 2px 4px rgba(6, 78, 59, 0.08), 0 30px 70px -26px rgba(6, 78, 59, 0.55);
+  transform: translateY(-2px);
+}
+
+.login-title {
+  animation: ff-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both;
+}
+
+.login-subtitle {
+  animation: ff-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+}
+
+.btn-submit {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-submit::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-18deg);
+  transition: left 0.5s ease;
+}
+
+.btn-submit:hover::after {
+  left: 120%;
+}
+
+/* ---------- Navigasi bawah ---------- */
+.tabbar {
+  box-shadow: 0 -8px 24px -14px rgba(6, 78, 59, 0.4);
+  animation: ff-tabbar-in 0.3s ease both;
+}
+
+.tabbar-item {
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.tabbar-item.is-active {
+  animation: ff-pop-soft 0.22s ease both;
+}
+
+/* ---------- Scrollbar ---------- */
+.main,
+.sm-modal,
+.dialog,
+.table-wrap {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--brand) 35%, var(--line)) transparent;
+}
+
+.main::-webkit-scrollbar,
+.sm-modal::-webkit-scrollbar,
+.dialog::-webkit-scrollbar,
+.table-wrap::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.main::-webkit-scrollbar-thumb,
+.sm-modal::-webkit-scrollbar-thumb,
+.dialog::-webkit-scrollbar-thumb,
+.table-wrap::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--brand) 35%, var(--line));
+  background-clip: content-box;
+}
+
+/* ---------- Masuk halaman ---------- */
+.content > * {
+  animation: ff-rise 0.48s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.content > *:nth-child(2) {
+  animation-delay: 0.04s;
+}
+
+.content > *:nth-child(3) {
+  animation-delay: 0.08s;
+}
+
+.content > *:nth-child(4) {
+  animation-delay: 0.12s;
+}
+
+.content > *:nth-child(5) {
+  animation-delay: 0.16s;
+}
+
+.content > *:nth-child(6) {
+  animation-delay: 0.2s;
+}
+
+.content > *:nth-child(7) {
+  animation-delay: 0.24s;
+}
+
+.content > *:nth-child(8) {
+  animation-delay: 0.28s;
+}
+
+/* ---------- KPI: teks hitam di Aktivitas Sensor & Data Scanning ---------- */
+.ff-sensor-stats .stat .stat-label,
+.ff-sensor-stats .stat .stat-value,
+.ff-sensor-stats .stat .stat-note,
+.scan-kpi-grid > .stat .stat-label,
+.scan-kpi-grid > .stat .stat-value,
+.scan-kpi-grid > .stat .stat-note {
+  color: #000000;
+}
+
+/* Di mode gelap hitam tidak terbaca di atas kartu gelap, jadi pakai
+   warna teks utama agar tetap jelas. */
+.app[data-theme="dark"] .ff-sensor-stats .stat .stat-label,
+.app[data-theme="dark"] .ff-sensor-stats .stat .stat-value,
+.app[data-theme="dark"] .ff-sensor-stats .stat .stat-note,
+.app[data-theme="dark"] .scan-kpi-grid > .stat .stat-label,
+.app[data-theme="dark"] .scan-kpi-grid > .stat .stat-value,
+.app[data-theme="dark"] .scan-kpi-grid > .stat .stat-note {
+  color: var(--ink);
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes ff-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ff-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ff-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ff-pop-soft {
+  from {
+    transform: scale(0.96);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes ff-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes ff-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ff-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ff-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ff-pulse-dot {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes ff-pin-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ff-ping {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.6);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes ff-float {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-30px, 26px, 0) scale(1.12);
+  }
+}
+
+@keyframes ff-tabbar-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Hormati preferensi gerak minimal ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .card:hover,
+  .btn:hover,
+  .nav-item:hover,
+  .stat:hover .stat-icon,
+  .scan-box:hover,
+  .scan-mini:hover,
+  .ff-metric-box:hover,
+  .icon-btn:hover,
+  .login-card:hover {
+    transform: none;
+  }
+}
+
+/* ---------- Layar kecil: kembalikan panel penuh ---------- */
+@media (max-width: 860px) {
+  .main {
+    height: auto;
+    margin: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    height: 64px;
+    padding: 0 16px;
+    background: color-mix(in srgb, var(--topbar) 88%, transparent);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .topbar-logo {
+    display: block;
+  }
+
+  .topbar .topbar-logout {
+    display: inline-flex;
+  }
+
+  .content {
+    max-width: none;
+    padding: 20px 16px calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .card:hover {
+    transform: none;
+  }
+
+  .page-title {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats {
+    gap: 12px;
+  }
+
+  .stat-icon {
+    width: 40px;
+    height: 40px;
+  }
+}

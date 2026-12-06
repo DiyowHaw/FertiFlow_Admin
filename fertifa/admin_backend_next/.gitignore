@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.env.local
+.env.*.local
+serviceAccountKey.json
+*.log
+.DS_Store
+.env
+.env.example

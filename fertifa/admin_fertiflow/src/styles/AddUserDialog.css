@@ -1,0 +1,439 @@
+/* Modal tambah pengguna multi-step */
+
+.dialog.dialog--add-user {
+  max-width: 720px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 24px 28px 26px;
+}
+
+.dialog-title.au-title {
+  margin: 2px 0 18px;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+/* ---------- Step tab ---------- */
+.au-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.au-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--track);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: left;
+  cursor: default;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.au-step:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.au-step--active,
+.au-step--done {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+.au-step--done {
+  cursor: pointer;
+}
+
+.au-step-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.au-step--active .au-step-badge {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.au-step--done .au-step-badge {
+  border: 1.5px solid var(--brand);
+  background: var(--surface);
+  color: var(--brand-strong);
+}
+
+.au-step--todo .au-step-badge {
+  color: var(--muted);
+}
+
+/* ---------- Isi form ---------- */
+.au-error {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--line));
+  border-radius: 10px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.au-field {
+  margin-bottom: 16px;
+}
+
+.au-field:last-child {
+  margin-bottom: 0;
+}
+
+.au-label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.au-input,
+.au-textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  outline: none;
+  background: var(--track);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.au-input {
+  height: 42px;
+  padding: 0 14px;
+}
+
+.au-textarea {
+  min-height: 78px;
+  padding: 11px 14px;
+  resize: vertical;
+}
+
+.au-input::placeholder,
+.au-textarea::placeholder {
+  color: var(--muted);
+}
+
+.au-input:focus,
+.au-textarea:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+
+.au-input:disabled,
+.au-textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.au-hint {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.au-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 2px 0 16px;
+  color: var(--ink);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.au-check input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--brand);
+}
+
+.au-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.au-grid-3 .au-field {
+  margin-bottom: 0;
+}
+
+.au-input--area {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-weight: 600;
+}
+
+.au-input--area::placeholder {
+  color: var(--brand-strong);
+  opacity: 0.65;
+}
+
+/* ---------- Peta (Leaflet + OpenStreetMap) ---------- */
+.au-map {
+  position: relative;
+  z-index: 0;
+  height: 220px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-2);
+}
+
+.au-map:focus-within {
+  outline: 3px solid color-mix(in srgb, var(--brand) 40%, transparent);
+  outline-offset: 2px;
+}
+
+.au-map.leaflet-container {
+  font-family: inherit;
+}
+
+.au-map .leaflet-control-attribution {
+  font-size: 10px;
+}
+
+.au-map-marker.leaflet-div-icon {
+  background: transparent;
+  border: 0;
+}
+
+.au-map-marker-dot {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: 2px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--danger);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Toggle & ringkasan ---------- */
+.au-toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.au-toggle-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.au-toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.au-toggle-text strong {
+  color: var(--ink);
+  font-size: 13.5px;
+}
+
+.au-toggle-text span {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.au-summary {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--track);
+}
+
+.au-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+}
+
+.au-summary-full {
+  grid-column: 1 / -1;
+}
+
+.au-summary-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.au-summary-value {
+  display: block;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Footer ---------- */
+.au-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.au-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.au-step-note {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.au-btn-primary {
+  border: 1px solid transparent;
+  background: linear-gradient(120deg, var(--brand), var(--teal));
+  color: var(--on-brand);
+}
+
+.au-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.au-btn-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.au-btn-primary--save {
+  border-color: transparent;
+  background: linear-gradient(120deg, var(--brand), var(--teal));
+}
+
+.dialog--add-user .btn:disabled,
+.dialog--add-user .dialog-close:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* ---------- Dark mode ---------- */
+.app[data-theme="dark"] .au-step--active,
+.app[data-theme="dark"] .au-step--done {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+.app[data-theme="dark"] .au-step--active .au-step-badge {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.app[data-theme="dark"] .au-step--done .au-step-badge {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+.app[data-theme="dark"] .au-error {
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.app[data-theme="dark"] .au-input--area {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+.app[data-theme="dark"] .au-input--area::placeholder {
+  color: var(--brand-strong);
+}
+
+.app[data-theme="dark"] .au-map {
+  border-color: var(--line);
+  background: var(--bg-2);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 700px) {
+  .dialog.dialog--add-user {
+    padding: 20px;
+  }
+
+  .au-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .au-grid-3,
+  .au-toggle-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .au-grid-3 .au-field {
+    margin-bottom: 16px;
+  }
+
+  .au-grid-3 .au-field:last-child {
+    margin-bottom: 0;
+  }
+
+  .au-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .au-summary-full {
+    grid-column: auto;
+  }
+
+  .au-footer {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .au-footer-right {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .au-map {
+    height: 150px;
+  }
+}

@@ -1,0 +1,168 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
+
+:root {
+  --bg: #f3f9f6;
+  --bg-2: #e6f4ee;
+  --card: #ffffff;
+  --ink: #0f2a22;
+  --muted: #587067;
+  --green: #047857;
+  --green-soft: #d1fae5;
+  --line: #d9ebe3;
+  --input-bg: #f3f9f6;
+  --input-border: #d9ebe3;
+  --grad-from: #10b981;
+  --grad-to: #0aa5a5;
+  --danger: #dc2626;
+  --on-brand: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--bg);
+}
+
+.login-wrap {
+  width: 100%;
+  max-width: 418px;
+}
+
+/* ---------- Brand ---------- */
+.brand {
+  display: flex;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.brand-logo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 40px;
+  object-fit: contain;
+}
+
+/* ---------- Heading ---------- */
+.login-title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+}
+
+.login-subtitle {
+  margin: 8px 0 20px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------- Card ---------- */
+.login-card {
+  background: var(--card);
+  border-radius: 22px;
+  padding: 18px;
+}
+
+.field-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 2px 0 10px;
+}
+
+.field-label--spaced {
+  margin-top: 18px;
+}
+
+.field-input {
+  width: 100%;
+  height: 50px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--input-bg);
+  border: 1.5px solid var(--input-border);
+  border-radius: 14px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field-input::placeholder {
+  color: var(--muted);
+}
+
+.field-input:focus {
+  border-color: var(--grad-from);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--grad-from) 18%, transparent);
+  background: var(--card);
+}
+
+.field-error {
+  margin: 12px 2px 0;
+  font-size: 13px;
+  color: var(--danger);
+}
+
+/* ---------- Button ---------- */
+.btn-submit {
+  width: 100%;
+  height: 48px;
+  margin-top: 26px;
+  border: 0;
+  border-radius: 16px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(110deg, var(--grad-from), var(--grad-to));
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.btn-submit:hover {
+  filter: brightness(1.05);
+}
+
+.btn-submit:active {
+  transform: translateY(1px);
+}
+
+.btn-submit:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--grad-from) 40%, transparent);
+  outline-offset: 2px;
+}
+
+.btn-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 480px) {
+  .login-title {
+    font-size: 28px;
+  }
+  .login-subtitle {
+    font-size: 15px;
+  }
+}

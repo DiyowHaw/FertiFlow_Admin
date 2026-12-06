@@ -1,0 +1,185 @@
+/* Gaya khusus halaman Riwayat Pengguna. Kerangka (sidebar, topbar, tema) ada di dashboard.css */
+
+.rp-card {
+  padding: 18px;
+}
+
+.rp-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.rp-card-head .pg-title {
+  margin-top: 0;
+}
+
+.rp-card-head .pg-sub {
+  margin-bottom: 0;
+}
+
+.rp-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rp-btn-danger-soft {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--line));
+}
+
+.rp-btn-danger-soft:hover {
+  filter: brightness(0.97);
+}
+
+.app[data-theme="dark"] .rp-btn-danger-soft {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+}
+
+.app[data-theme="dark"] .rp-btn-danger-soft:hover {
+  filter: brightness(1.08);
+}
+
+.rp-actions .btn:disabled,
+.dialog .btn:disabled,
+.icon-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Banner masa simpan 30 hari */
+.rp-retention {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 16px 0 18px;
+  padding: 12px 16px;
+  background: var(--amber-soft);
+  border: 1px solid color-mix(in srgb, var(--amber) 35%, var(--line));
+  border-radius: 12px;
+  color: color-mix(in srgb, var(--amber) 45%, var(--ink));
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.rp-retention svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--amber);
+}
+
+.rp-retention strong {
+  font-weight: 700;
+}
+
+.app[data-theme="dark"] .rp-retention {
+  background: var(--amber-soft);
+  border-color: color-mix(in srgb, var(--amber) 35%, var(--line));
+  color: color-mix(in srgb, var(--amber) 55%, var(--ink));
+}
+
+.app[data-theme="dark"] .rp-retention svg {
+  color: var(--amber);
+}
+
+.rp-error {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Tabel riwayat */
+.rp-table {
+  min-width: 980px;
+}
+
+.rp-row {
+  cursor: default;
+}
+
+.rp-auto {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Kotak peringatan di dialog hapus permanen */
+.rp-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 22px;
+  padding: 14px 16px;
+  background: var(--danger-soft);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--line));
+  border-radius: 12px;
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.rp-warning svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.rp-warning strong {
+  font-weight: 700;
+}
+
+.app[data-theme="dark"] .rp-warning {
+  background: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+  color: var(--danger);
+}
+
+/* Toast */
+.rp-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 60;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--card);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  animation: rp-toast-in 0.18s ease;
+}
+
+@keyframes rp-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-toast {
+    animation: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .rp-card-head {
+    flex-direction: column;
+  }
+
+  .rp-actions {
+    width: 100%;
+  }
+}
