@@ -11,48 +11,6 @@ import {
 
 const PAGE_SIZE = 10;
 
-/* ------------------------------------------------------------------ */
-/*  Data contoh kurva pelatihan (100 epoch)                            */
-/* ------------------------------------------------------------------ */
-const TRAINING_EPOCHS = Array.from({ length: 100 }, (_, i) => {
-  const epoch = i + 1;
-  const noiseA = Math.sin(epoch * 0.65) * 0.015;
-  const noiseB = Math.cos(epoch * 0.5) * 0.018;
-  const noiseC = Math.sin(epoch * 0.42 + 1) * 0.012;
-
-  const box = Number((0.72 + 0.9 * Math.exp(-epoch / 26) + noiseA).toFixed(3));
-  const cls = Number((0.63 + 2.2 * Math.exp(-epoch / 22) + noiseB).toFixed(3));
-  const dfl = Number((1.03 + 0.67 * Math.exp(-epoch / 25) + noiseC).toFixed(3));
-
-  const map50 = Number(
-    Math.min(0.91, 0.22 + 0.68 * (1 - Math.exp(-epoch / 23)) + noiseA * 0.9).toFixed(3)
-  );
-  const map5095 = Number(
-    Math.min(0.63, 0.11 + 0.51 * (1 - Math.exp(-epoch / 24)) + noiseC * 0.7).toFixed(3)
-  );
-  const precision = Number(
-    Math.min(0.9, 0.33 + 0.56 * (1 - Math.exp(-epoch / 22)) + noiseB * 1.1).toFixed(3)
-  );
-  const recall = Number(
-    Math.min(0.87, 0.3 + 0.55 * (1 - Math.exp(-epoch / 23)) - noiseA * 1.0).toFixed(3)
-  );
-
-  if (epoch === 61) {
-    return { epoch, box: 0.822, cls: 0.788, dfl: 1.111, map50, map5095, precision, recall };
-  }
-  if (epoch === 73) {
-    return { epoch, box, cls, dfl, map50: 0.864, map5095: 0.598, precision: 0.867, recall: 0.822 };
-  }
-  if (epoch === 95) {
-    return { epoch, box, cls, dfl, map50: 0.893, map5095: 0.61, precision: 0.862, recall: 0.85 };
-  }
-  if (epoch === 100) {
-    return { epoch, box: 0.765, cls: 0.672, dfl: 1.045, map50: 0.891, map5095: 0.614, precision: 0.859, recall: 0.852 };
-  }
-
-  return { epoch, box, cls, dfl, map50, map5095, precision, recall };
-});
-
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
 const parseISODate = (iso) => {
@@ -64,6 +22,12 @@ const formatDate = (iso) => {
   const date = parseISODate(iso);
   if (Number.isNaN(date.getTime())) return iso;
   return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+};
+
+const formatChartDate = (iso) => {
+  const date = parseISODate(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return `${date.getDate()}/${date.getMonth() + 1}`;
 };
 
 /* ------------------------------------------------------------------ */
@@ -146,9 +110,9 @@ function Dialog({ label, titleId, onClose, children }) {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Grafik epoch interaktif                                            */
+/*  Grafik hasil scanning interaktif                                   */
 /* ------------------------------------------------------------------ */
-function EpochLineChart({ data, yMax, yTicks, series, formatValue }) {
+function ScanLineChart({ data, yMax, yTicks, series, formatValue }) {
   const [selectedIdx, setSelectedIdx] = useState(null);
 
   const width = 460;
@@ -159,20 +123,25 @@ function EpochLineChart({ data, yMax, yTicks, series, formatValue }) {
   const padBottom = 26;
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
-  const xLabels = [1, 14, 27, 40, 53, 66, 79, 92];
 
-  const getX = (idx) => padLeft + (idx / (data.length - 1)) * plotW;
+  const getX = (idx) =>
+    padLeft + (idx / Math.max(data.length - 1, 1)) * plotW;
   const getY = (value) => padTop + plotH - (Math.min(yMax, Math.max(0, value)) / yMax) * plotH;
+  const labelIndexes =
+    data.length <= 6
+      ? data.map((_, index) => index)
+      : [...new Set([0, 1, 2, 3, 4, 5].map((step) => Math.round((step * (data.length - 1)) / 5)))];
 
   const buildPath = (key) =>
     data
       .map((item, index) => `${index === 0 ? "M" : "L"} ${getX(index).toFixed(1)} ${getY(item[key]).toFixed(1)}`)
       .join(" ");
 
-  const activePoint = selectedIdx !== null ? data[selectedIdx] : null;
-  const activeX = selectedIdx !== null ? getX(selectedIdx) : 0;
+  const activePoint =
+    selectedIdx !== null && selectedIdx < data.length ? data[selectedIdx] : null;
+  const activeX = activePoint ? getX(selectedIdx) : 0;
   const lastIdx = data.length - 1;
-  const placeTooltipLeft = selectedIdx !== null && selectedIdx > 55;
+  const placeTooltipLeft = selectedIdx !== null && selectedIdx > data.length / 2;
 
   return (
     <div className="chart-area scan-chart-wrap">
@@ -193,14 +162,11 @@ function EpochLineChart({ data, yMax, yTicks, series, formatValue }) {
           );
         })}
 
-        {xLabels.map((epoch) => {
-          const idx = epoch - 1;
-          return (
-            <text key={epoch} x={getX(idx)} y={height - 6} textAnchor="middle" className="axis-text">
-              {epoch}
-            </text>
-          );
-        })}
+        {labelIndexes.map((idx) => (
+          <text key={idx} x={getX(idx)} y={height - 6} textAnchor="middle" className="axis-text">
+            {data[idx].label}
+          </text>
+        ))}
 
         {selectedIdx !== null && (
           <line
@@ -248,7 +214,7 @@ function EpochLineChart({ data, yMax, yTicks, series, formatValue }) {
           const sliceW = plotW / data.length;
           return (
             <rect
-              key={item.epoch}
+              key={`${item.label}-${idx}`}
               x={getX(idx) - sliceW / 2}
               y={padTop}
               width={sliceW}
@@ -271,7 +237,7 @@ function EpochLineChart({ data, yMax, yTicks, series, formatValue }) {
               : `calc(${(activeX / width) * 100}% + 12px)`,
           }}
         >
-          <strong className="tooltip-title">Epoch {activePoint.epoch}</strong>
+          <strong className="tooltip-title">{activePoint.label}</strong>
           {series.map((item) => (
             <div key={item.key} className="tooltip-row">
               <span>
@@ -292,12 +258,13 @@ function EpochLineChart({ data, yMax, yTicks, series, formatValue }) {
 /* ------------------------------------------------------------------ */
 export default function DataScanning({ onNavigate, onLogout }) {
   const [scans, setScans] = useState([]);
-  const [userCount, setUserCount] = useState(0);
   const [summaryRange, setSummaryRange] = useState("7d");
   const [tableRange, setTableRange] = useState("7d");
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [toastMessage, setToastMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -314,19 +281,26 @@ export default function DataScanning({ onNavigate, onLogout }) {
           id: scan.id,
           date: scan.date,
           user: scan.user,
-          soil: Number(scan.soil),
-          temp: Number(scan.temp),
-          hum: Number(scan.hum),
+          userId: scan.user_id,
+          soil: Number(scan.soil) || 0,
+          temp: Number(scan.temp) || 0,
+          hum: Number(scan.hum) || 0,
           condition: scan.condition,
           isHealthy: Boolean(scan.isHealthy),
         }));
 
         setScans(mapped);
-        setUserCount(
-          Number(data.user_count) || new Set(mapped.map((scan) => scan.user)).size
-        );
       } catch (err) {
-        console.warn("Gagal memuat data scanning:", err);
+        if (!cancelled) {
+          console.error("Gagal memuat data scanning:", err);
+          setLoadError(
+            err instanceof Error
+              ? err.message
+              : "Tidak dapat memuat data dari Firebase."
+          );
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
       }
     };
 
@@ -359,52 +333,70 @@ export default function DataScanning({ onNavigate, onLogout }) {
       ),
     [summaryRows, summaryRange]
   );
+  const allSummary = useMemo(() => buildSummary(scans, ""), [scans]);
+  const userCount = useMemo(
+    () => new Set(scans.map((scan) => scan.userId || scan.user).filter(Boolean)).size,
+    [scans]
+  );
+  const scanTrend = useMemo(() => {
+    const daily = new Map();
+    scans.forEach((scan) => {
+      if (!scan.date) return;
+      const current = daily.get(scan.date) || { total: 0, issue: 0, healthy: 0 };
+      current.total += 1;
+      current[scan.isHealthy ? "healthy" : "issue"] += 1;
+      daily.set(scan.date, current);
+    });
+
+    return [...daily.entries()]
+      .sort(([dateA], [dateB]) => dateA.localeCompare(dateB))
+      .slice(-14)
+      .map(([date, counts]) => ({
+        label: formatChartDate(date),
+        ...counts,
+      }));
+  }, [scans]);
+  const chartMax = Math.max(1, ...scanTrend.map((day) => day.total));
+  const chartStep = Math.max(1, Math.ceil(chartMax / 4));
+  const chartTicks = Array.from(
+    { length: Math.ceil(chartMax / chartStep) + 1 },
+    (_, index) => index * chartStep
+  );
+  const chartScale = chartTicks[chartTicks.length - 1] || 1;
 
   const pageCount = Math.max(1, Math.ceil(tableRows.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
   const pageStart = (currentPage - 1) * PAGE_SIZE;
   const visibleRows = tableRows.slice(pageStart, pageStart + PAGE_SIZE);
 
-  const lastEpoch = TRAINING_EPOCHS[TRAINING_EPOCHS.length - 1];
-  const bestMap50 = useMemo(
-    () =>
-      TRAINING_EPOCHS.reduce(
-        (best, epoch) => (epoch.map50 > best.map50 ? epoch : best),
-        TRAINING_EPOCHS[0]
-      ),
-    []
-  );
-
   const handleDownloadCSV = () => {
     const headers = [
-      "Epoch",
-      "Kotak (box)",
-      "Kelas (cls)",
-      "Distribusi (dfl)",
-      "mAP50",
-      "mAP50-95",
-      "Presisi",
-      "Sensitivitas",
+      "Tanggal",
+      "Pengguna",
+      "Kelembapan tanah (%)",
+      "Suhu (C)",
+      "Kelembapan udara (%)",
+      "Kondisi tanaman",
     ];
-
-    const rows = TRAINING_EPOCHS.map((epoch) => [
-      epoch.epoch,
-      epoch.box.toFixed(3),
-      epoch.cls.toFixed(3),
-      epoch.dfl.toFixed(3),
-      `${(epoch.map50 * 100).toFixed(1)}%`,
-      `${(epoch.map5095 * 100).toFixed(1)}%`,
-      `${(epoch.precision * 100).toFixed(1)}%`,
-      `${(epoch.recall * 100).toFixed(1)}%`,
+    const csvCell = (value) => `"${String(value ?? "").replaceAll('"', '""')}"`;
+    const rows = scans.map((scan) => [
+      scan.date,
+      scan.user,
+      scan.soil,
+      scan.temp,
+      scan.hum,
+      scan.condition,
     ]);
-
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [headers.join(","), ...rows.map((row) => row.join(","))].join("\n");
+    const csvContent = [headers, ...rows]
+      .map((row) => row.map(csvCell).join(","))
+      .join("\r\n");
 
     const link = document.createElement("a");
-    link.setAttribute("href", encodeURI(csvContent));
-    link.setAttribute("download", "data-scanning-model-100-epoch.csv");
+    link.setAttribute(
+      "href",
+      `data:text/csv;charset=utf-8,${encodeURIComponent(csvContent)}`
+    );
+    link.setAttribute("download", "data-hasil-scanning.csv");
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -438,45 +430,62 @@ export default function DataScanning({ onNavigate, onLogout }) {
       onNavigate={onNavigate}
       onLogout={onLogout}
     >
-      <p className="page-eyebrow">Kinerja model deteksi penyakit</p>
-      <h1 className="page-title">Data Scanning Model</h1>
+      <p className="page-eyebrow">Data aktual dari Firebase</p>
+      <h1 className="page-title">Data Hasil Scanning</h1>
 
       <section className="card scan-source">
         <p className="scan-source-text">
-          Sumber kurva: <strong>Data hasil dari scanning</strong> ·{" "}
-          {TRAINING_EPOCHS.length} epoch
+          Sumber data: <strong>Firestore · data_scanning</strong> ·{" "}
+          {isLoading ? "Memuat..." : loadError ? "Data tidak tersedia" : `${scans.length} hasil`}
         </p>
-        <button type="button" className="btn-outline scan-csv-btn" onClick={handleDownloadCSV}>
+        <button
+          type="button"
+          className="btn-outline scan-csv-btn"
+          onClick={handleDownloadCSV}
+          disabled={isLoading || Boolean(loadError) || scans.length === 0}
+        >
           <IconDownload />
           <span>Unduh CSV</span>
         </button>
       </section>
 
+      {loadError && (
+        <p className="empty" role="alert">
+          Gagal memuat data scanning dari Firebase: {loadError}
+        </p>
+      )}
+
       <section className="stats scan-kpi-grid">
         <article className="card stat">
-          <span className="stat-label">mAP50 terbaik</span>
-          <strong className="stat-value">{(bestMap50.map50 * 100).toFixed(1)}%</strong>
-          <span className="stat-note">epoch {bestMap50.epoch}</span>
-        </article>
-
-        <article className="card stat">
-          <span className="stat-label">mAP50-95</span>
-          <strong className="stat-value">{(lastEpoch.map5095 * 100).toFixed(1)}%</strong>
-          <span className="stat-note">epoch terakhir</span>
-        </article>
-
-        <article className="card stat">
-          <span className="stat-label">Presisi / Sensitivitas</span>
+          <span className="stat-label">Total hasil scanning</span>
           <strong className="stat-value">
-            {(lastEpoch.precision * 100).toFixed(1)}% / {(lastEpoch.recall * 100).toFixed(1)}%
+            {isLoading || loadError ? "—" : scans.length.toLocaleString("id-ID")}
           </strong>
-          <span className="stat-note">epoch terakhir</span>
+          <span className="stat-note">Dokumen Firestore</span>
         </article>
 
         <article className="card stat">
-          <span className="stat-label">Jumlah gambar</span>
-          <strong className="stat-value">4.271</strong>
-          <span className="stat-note">3417 latih · 854 validasi · 5 kelas</span>
+          <span className="stat-label">Ditemukan masalah</span>
+          <strong className="stat-value">
+            {isLoading || loadError ? "—" : allSummary.issueCount.toLocaleString("id-ID")}
+          </strong>
+          <span className="stat-note">Hasil tidak sehat</span>
+        </article>
+
+        <article className="card stat">
+          <span className="stat-label">Tidak ditemukan masalah</span>
+          <strong className="stat-value">
+            {isLoading || loadError ? "—" : allSummary.healthyCount.toLocaleString("id-ID")}
+          </strong>
+          <span className="stat-note">Hasil sehat</span>
+        </article>
+
+        <article className="card stat">
+          <span className="stat-label">Pengguna yang memindai</span>
+          <strong className="stat-value">
+            {isLoading || loadError ? "—" : userCount.toLocaleString("id-ID")}
+          </strong>
+          <span className="stat-note">Berdasarkan data scan</span>
         </article>
       </section>
 
@@ -484,80 +493,72 @@ export default function DataScanning({ onNavigate, onLogout }) {
         <article className="card panel">
           <div className="panel-head">
             <div>
-              <h2 className="panel-title">Nilai loss pelatihan</h2>
-              <p className="panel-sub">Semakin turun semakin baik</p>
+              <h2 className="panel-title">Jumlah hasil scanning per hari</h2>
+              <p className="panel-sub">Jumlah dokumen nyata per tanggal</p>
             </div>
           </div>
 
           <div className="chart-legend">
             <span>
               <i className="dot" style={{ backgroundColor: "var(--sky)" }} />
-              Kotak (box)
-            </span>
-            <span>
-              <i className="dot" style={{ backgroundColor: "var(--violet)" }} />
-              Kelas (cls)
-            </span>
-            <span>
-              <i className="dot" style={{ backgroundColor: "var(--amber)" }} />
-              Distribusi (dfl)
+              Total scan
             </span>
           </div>
 
-          <EpochLineChart
-            data={TRAINING_EPOCHS}
-            yMax={3}
-            yTicks={[0, 0.75, 1.5, 2.25, 3]}
-            series={[
-              { key: "box", label: "Kotak (box)", color: "var(--sky)" },
-              { key: "cls", label: "Kelas (cls)", color: "var(--violet)" },
-              { key: "dfl", label: "Distribusi (dfl)", color: "var(--amber)" },
-            ]}
-            formatValue={(value) => value.toFixed(3)}
-          />
-
+          {isLoading ? (
+            <p className="empty">Memuat data dari Firebase...</p>
+          ) : scanTrend.length > 0 ? (
+            <ScanLineChart
+              data={scanTrend}
+              yMax={chartScale}
+              yTicks={chartTicks}
+              series={[{ key: "total", label: "Total scan", color: "var(--sky)" }]}
+              formatValue={(value) => value.toLocaleString("id-ID")}
+            />
+          ) : (
+            <p className="empty">
+              {loadError ? "Grafik tidak tersedia karena data gagal dimuat." : "Belum ada hasil scanning di Firebase."}
+            </p>
+          )}
         </article>
 
         <article className="card panel">
           <div className="panel-head">
             <div>
-              <h2 className="panel-title">Metrik validasi</h2>
-              <p className="panel-sub">Presisi, sensitivitas, dan mAP per epoch</p>
+              <h2 className="panel-title">Kondisi hasil per hari</h2>
+              <p className="panel-sub">Jumlah hasil sehat dan bermasalah</p>
             </div>
           </div>
 
           <div className="chart-legend">
             <span>
               <i className="dot" style={{ backgroundColor: "var(--brand)" }} />
-              mAP50
-            </span>
-            <span>
-              <i className="dot" style={{ backgroundColor: "var(--teal)" }} />
-              mAP50-95
+              Sehat
             </span>
             <span>
               <i className="dot" style={{ backgroundColor: "var(--warn)" }} />
-              Presisi
-            </span>
-            <span>
-              <i className="dot" style={{ backgroundColor: "var(--sky)" }} />
-              Sensitivitas
+              Bermasalah
             </span>
           </div>
 
-          <EpochLineChart
-            data={TRAINING_EPOCHS}
-            yMax={1}
-            yTicks={[0, 0.25, 0.5, 0.75, 1]}
-            series={[
-              { key: "map50", label: "mAP50", color: "var(--brand)" },
-              { key: "map5095", label: "mAP50-95", color: "var(--teal)" },
-              { key: "precision", label: "Presisi", color: "var(--warn)" },
-              { key: "recall", label: "Sensitivitas", color: "var(--sky)" },
-            ]}
-            formatValue={(value) => `${(value * 100).toFixed(1)}%`}
-          />
-
+          {isLoading ? (
+            <p className="empty">Memuat data dari Firebase...</p>
+          ) : scanTrend.length > 0 ? (
+            <ScanLineChart
+              data={scanTrend}
+              yMax={chartScale}
+              yTicks={chartTicks}
+              series={[
+                { key: "healthy", label: "Sehat", color: "var(--brand)" },
+                { key: "issue", label: "Bermasalah", color: "var(--warn)" },
+              ]}
+              formatValue={(value) => value.toLocaleString("id-ID")}
+            />
+          ) : (
+            <p className="empty">
+              {loadError ? "Grafik tidak tersedia karena data gagal dimuat." : "Belum ada hasil scanning di Firebase."}
+            </p>
+          )}
         </article>
       </section>
 
@@ -566,8 +567,11 @@ export default function DataScanning({ onNavigate, onLogout }) {
           <div>
             <h2 className="pg-title">Hasil Data Scanning</h2>
             <p className="pg-sub">
-              {currentSummary.total} foto daun dipindai pengguna · {currentSummary.periodText} ·
-              data backend
+              {isLoading
+                ? "Memuat data dari Firebase..."
+                : loadError
+                  ? "Data tidak tersedia"
+                  : `${currentSummary.total} hasil scanning · ${currentSummary.periodText} · Firestore`}
             </p>
           </div>
 
@@ -597,19 +601,27 @@ export default function DataScanning({ onNavigate, onLogout }) {
           <div className="scan-box scan-box--issue">
             <span className="scan-box-label">Ditemukan masalah</span>
             <div className="scan-box-value">
-              <strong className="scan-issue">{currentSummary.issueCount}</strong>{" "}
+              <strong className="scan-issue">
+                {isLoading || loadError ? "—" : currentSummary.issueCount}
+              </strong>{" "}
               <span>foto</span>
             </div>
-            <span className="scan-box-pct">{currentSummary.issuePct}% dari semua scan</span>
+            <span className="scan-box-pct">
+              {isLoading || loadError ? "—" : `${currentSummary.issuePct}% dari semua scan`}
+            </span>
           </div>
 
           <div className="scan-box scan-box--healthy">
             <span className="scan-box-label">Tidak ditemukan masalah</span>
             <div className="scan-box-value">
-              <strong className="scan-healthy">{currentSummary.healthyCount}</strong>{" "}
+              <strong className="scan-healthy">
+                {isLoading || loadError ? "—" : currentSummary.healthyCount}
+              </strong>{" "}
               <span>foto</span>
             </div>
-            <span className="scan-box-pct">{currentSummary.healthyPct}% dari semua scan</span>
+            <span className="scan-box-pct">
+              {isLoading || loadError ? "—" : `${currentSummary.healthyPct}% dari semua scan`}
+            </span>
           </div>
         </div>
 
@@ -659,7 +671,13 @@ export default function DataScanning({ onNavigate, onLogout }) {
           })}
 
           {currentSummary.breakdown.length === 0 && (
-            <p className="empty">Belum ada data scanning pada periode ini.</p>
+            <p className="empty">
+              {isLoading
+                ? "Memuat data dari Firebase..."
+                : loadError
+                  ? "Rincian tidak tersedia karena data gagal dimuat."
+                  : "Belum ada data scanning pada periode ini."}
+            </p>
           )}
         </div>
 
@@ -670,8 +688,8 @@ export default function DataScanning({ onNavigate, onLogout }) {
           <div>
             <h2 className="pg-title">Data scanning harian</h2>
             <p className="pg-sub">
-              {tableRows.length} data ·{" "}
-              {tableRange === "7d" ? "7 hari terakhir" : "30 hari terakhir"} · data backend
+              {isLoading || loadError ? "Data tidak tersedia" : `${tableRows.length} data`} ·{" "}
+              {tableRange === "7d" ? "7 hari terakhir" : "30 hari terakhir"} · Firestore
             </p>
           </div>
 
@@ -783,7 +801,13 @@ export default function DataScanning({ onNavigate, onLogout }) {
         )}
 
         {visibleRows.length === 0 && (
-          <p className="empty">Belum ada data scanning pada periode ini.</p>
+          <p className="empty">
+            {isLoading
+              ? "Memuat data dari Firebase..."
+              : loadError
+                ? "Data tidak tersedia karena gagal dimuat."
+                : "Belum ada data scanning pada periode ini."}
+          </p>
         )}
       </article>
 
