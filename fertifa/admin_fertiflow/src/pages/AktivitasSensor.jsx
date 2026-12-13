@@ -183,6 +183,7 @@ function SensorChart({ data, timeframe }) {
 }
 
 const mapSensor = (sensor) => ({
+  deviceCode: sensor.device || "-",
   id:
     sensor.device && sensor.device !== "-"
       ? sensor.device
@@ -455,7 +456,7 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
                       </span>
                     )}
                   </td>
-                  <td className="cell-small">{device.id}</td>
+                  <td className="cell-small">{device.deviceCode}</td>
                   <td className="th-right">{device.soilMoisture}%</td>
                   <td className="th-right">{device.airTemp.toFixed(1)}°C</td>
                   <td className="th-right">{device.airHumidity}%</td>
@@ -502,7 +503,7 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
             </h2>
 
             <div className="ff-modal-subrow">
-              <span className="ff-modal-device-id">{selectedDevice.id}</span>
+              <span className="ff-modal-device-id">{selectedDevice.deviceCode}</span>
               <div className="ff-segmented-control" role="tablist" aria-label="Rentang waktu">
                 <button
                   type="button"
