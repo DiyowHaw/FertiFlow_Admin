@@ -95,7 +95,8 @@ export function formatSensorEntry(entry, user, index = 0) {
     accessActive &&
     updatedMs > 0 &&
     Date.now() - updatedMs <= 2 * 60 * 1000;
-  const active = accessActive;
+  const hasDevice = Boolean(user?.device || data.device);
+  const active = accessActive && hasDevice;
 
   const moisture = active
     ? numberOrNull(data.nilai_tanah) ??
@@ -131,9 +132,16 @@ export function formatSensorEntry(entry, user, index = 0) {
     id: index + 1,
     initials: initials(user?.name),
     name: user?.name || data.nama_pengguna || "",
-    device: data.device || user?.device || data.id_sensor || "",
-    status: !accessActive ? "Nonaktif" : isOnline ? "Terhubung" : "Offline",
-    is_online: isOnline,
+    device: user?.device || data.device || "-",
+    status:
+      !accessActive
+        ? "Nonaktif"
+        : !user?.device
+          ? "Tanpa perangkat"
+          : isOnline
+            ? "Terhubung"
+            : "Offline",
+    is_online: Boolean(user?.device) && isOnline,
     updated_at: updatedAt,
     moisture,
     temp,
@@ -274,7 +282,6 @@ export function formatSensors(activeUsers, entries) {
   const byUser = new Map(entries.map((entry) => [entry.id_user, entry]));
 
   const sensors = activeUsers
-    .filter((user) => user.device)
     .map((user, index) =>
       formatSensorEntry(byUser.get(user.id), user, index)
     );

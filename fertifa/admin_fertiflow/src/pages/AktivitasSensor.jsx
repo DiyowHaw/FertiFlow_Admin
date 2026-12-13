@@ -183,7 +183,10 @@ function SensorChart({ data, timeframe }) {
 }
 
 const mapSensor = (sensor) => ({
-  id: sensor.device,
+  id:
+    sensor.device && sensor.device !== "-"
+      ? sensor.device
+      : `pengguna-${sensor.id}-${sensor.name}`,
   user: sensor.name,
   status: sensor.status || "Terhubung",
   active: sensor.is_online === true,
@@ -444,7 +447,11 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
                         style={{ marginLeft: 8 }}
                       >
                         <i className="pill-dot" />
-                        {device.active ? "Online" : "Offline"}
+                        {device.status === "Tanpa perangkat"
+                          ? "Tanpa perangkat"
+                          : device.active
+                            ? "Online"
+                            : "Offline"}
                       </span>
                     )}
                   </td>
