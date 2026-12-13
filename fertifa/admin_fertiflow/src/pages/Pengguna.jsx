@@ -195,7 +195,7 @@ export default function Pengguna({ onNavigate, onLogout }) {
     []
   );
 
-  const handleUserSaved = (created) => {
+  const handleUserSaved = (created, invitation) => {
     if (!created || !created.id) {
       showToast("Pengguna ditambahkan. Muat ulang daftar untuk melihat data terbaru.");
       return;
@@ -228,7 +228,15 @@ export default function Pengguna({ onNavigate, onLogout }) {
     setFilter("semua");
     setQuery("");
     setAddOpen(false);
-    showToast("Pengguna berhasil ditambahkan");
+    if (invitation?.sent) {
+      showToast("Pengguna ditambahkan; undangan kata sandi dikirim ke email");
+    } else if (invitation?.skipped && invitation.reason === "disabled") {
+      showToast("Pengguna ditambahkan; pengiriman email belum diaktifkan");
+    } else if (invitation?.error) {
+      showToast("Pengguna ditambahkan; undangan email gagal dikirim");
+    } else {
+      showToast("Pengguna berhasil ditambahkan");
+    }
   };
 
   const aktifCount = users.filter((u) => u.akses).length;

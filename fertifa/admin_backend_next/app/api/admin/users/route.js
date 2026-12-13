@@ -43,6 +43,7 @@ export async function POST(request) {
       {
         message: "Pengguna berhasil ditambahkan",
         user: result.user,
+        invitation: result.invitation,
       },
       { status: 201 }
     );

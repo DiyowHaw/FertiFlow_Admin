@@ -116,6 +116,48 @@ function buildHtml({ name, reply, originalMessage }) {
 </html>`;
 }
 
+function buildInvitationText({ name, resetLink }) {
+  return [
+    `Halo ${name || "Pengguna"},`,
+    "",
+    "Admin FertiFlow telah mendaftarkan akun Anda.",
+    "Buat kata sandi baru melalui tautan berikut:",
+    resetLink,
+    "",
+    "Tautan dapat kedaluwarsa. Jika tautan sudah tidak berlaku, gunakan fitur lupa kata sandi pada aplikasi.",
+    "",
+    `Email ini dikirim otomatis oleh ${APP_NAME()}. Mohon tidak membalas langsung ke alamat ini.`,
+  ].join("\n");
+}
+
+function buildInvitationHtml({ name, resetLink }) {
+  return `<!doctype html>
+<html lang="id">
+  <body style="margin:0;padding:24px;background:#f3f9f6;font-family:Arial,Helvetica,sans-serif;color:#0f2a22;">
+    <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #d9ebe3;border-radius:16px;padding:24px;">
+      <p style="margin:0 0 12px;font-size:15px;">Halo <strong>${escapeHtml(
+        name || "Pengguna"
+      )}</strong>,</p>
+      <p style="margin:0 0 18px;font-size:14px;line-height:1.6;">
+        Admin FertiFlow telah mendaftarkan akun Anda. Buat kata sandi baru untuk mulai menggunakan aplikasi.
+      </p>
+      <p style="margin:0 0 20px;">
+        <a href="${escapeHtml(resetLink)}" style="display:inline-block;padding:12px 18px;border-radius:10px;background:#10b981;color:#ffffff;text-decoration:none;font-weight:700;">
+          Buat Kata Sandi
+        </a>
+      </p>
+      <p style="margin:0 0 18px;font-size:12px;line-height:1.6;color:#587067;">
+        Jika tombol tidak berfungsi, buka tautan berikut:<br>
+        <a href="${escapeHtml(resetLink)}" style="color:#087f5b;word-break:break-all;">${escapeHtml(resetLink)}</a>
+      </p>
+      <p style="margin:0;font-size:12px;color:#587067;">
+        Tautan dapat kedaluwarsa. Jika sudah tidak berlaku, gunakan fitur lupa kata sandi pada aplikasi.
+      </p>
+    </div>
+  </body>
+</html>`;
+}
+
 /**
  * Kirim tanggapan admin ke email pengirim saran.
  *
@@ -223,6 +265,84 @@ export async function sendReplyEmail({
       skipped: false,
       to: recipient,
       error: error?.message || "Gagal mengirim email.",
+    };
+  }
+}
+
+export async function sendInvitationEmail({ to, name, resetLink } = {}) {
+  const recipient = normalizeEmail(to);
+  if (!recipient) {
+    return { sent: false, skipped: true, reason: "no-email", to: null };
+  }
+
+  if (!String(resetLink || "").trim()) {
+    return {
+      sent: false,
+      skipped: false,
+      reason: "missing-reset-link",
+      to: recipient,
+      error: "Tautan buat kata sandi tidak tersedia.",
+    };
+  }
+
+  if (!isEnabled()) {
+    return {
+      sent: false,
+      skipped: true,
+      reason: "disabled",
+      to: recipient,
+    };
+  }
+
+  const from = String(process.env.EMAIL_FROM || "").trim();
+  if (!from) {
+    return {
+      sent: false,
+      skipped: false,
+      reason: "config-error",
+      to: recipient,
+      error: "EMAIL_FROM belum diatur.",
+    };
+  }
+
+  const mail = {
+    from,
+    to: recipient,
+    subject: `Buat kata sandi akun ${APP_NAME()}`,
+    text: buildInvitationText({ name, resetLink }),
+    html: buildInvitationHtml({ name, resetLink }),
+  };
+
+  const replyTo = String(process.env.EMAIL_REPLY_TO || "").trim();
+  if (replyTo) mail.replyTo = replyTo;
+
+  if (isDryRun()) {
+    return {
+      sent: false,
+      skipped: true,
+      dryRun: true,
+      reason: "dry-run",
+      to: recipient,
+      messageId: `dry-run-${Date.now()}`,
+    };
+  }
+
+  try {
+    const info = await getTransporter().sendMail(mail);
+    return {
+      sent: true,
+      skipped: false,
+      to: recipient,
+      messageId: info?.messageId || null,
+      previewUrl: nodemailer.getTestMessageUrl(info) || null,
+    };
+  } catch (error) {
+    console.error("[email] gagal mengirim undangan:", error?.message);
+    return {
+      sent: false,
+      skipped: false,
+      to: recipient,
+      error: error?.message || "Gagal mengirim email undangan.",
     };
   }
 }

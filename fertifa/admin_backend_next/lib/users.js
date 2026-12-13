@@ -1,5 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
+import { randomBytes } from "node:crypto";
 import { getAdminAuth, getDb } from "./firebase-admin.js";
+import { sendInvitationEmail } from "./email.js";
 import {
   normalizeEmail,
   numberOrNull,
@@ -31,11 +33,6 @@ import {
 const USERS = "users";
 const TRASH_USERS = "riwayat_hapus_pengguna";
 const RETENTION_DAYS = 30;
-
-// Password default saat admin menambahkan pengguna baru. Nilai ini juga
-// disimpan sebagai teks biasa di field `password` dokumen `users` sesuai
-// permintaan (tanpa enkripsi/hash).
-export const DEFAULT_USER_PASSWORD = "password123";
 
 const toBool = (value, fallback) => {
   if (value === undefined || value === null) return fallback;
@@ -314,11 +311,15 @@ export async function createUserRecord(values) {
   const auth = getAdminAuth();
   let authUser = null;
   let createdAuth = false;
+  let temporaryPassword = null;
 
   try {
+    // Password sementara acak tidak diberitahukan atau disimpan.
+    // Pengguna wajib menggantinya lewat tautan undangan di email.
+    temporaryPassword = randomBytes(24).toString("base64url");
     authUser = await auth.createUser({
       email: values.email,
-      password: DEFAULT_USER_PASSWORD,
+      password: temporaryPassword,
       displayName: values.name,
       disabled: !values.akses,
     });
@@ -344,8 +345,6 @@ export async function createUserRecord(values) {
       id_user: id,
       nama: values.name,
       email: values.email,
-      // Disimpan sebagai teks biasa (tanpa enkripsi) sesuai permintaan.
-      password: DEFAULT_USER_PASSWORD,
       device: values.device,
       id_sensor: values.device ? `sensor_${id}` : null,
       akses: values.akses,
@@ -392,17 +391,37 @@ export async function createUserRecord(values) {
       console.warn("[sensor] gagal membuat data sensor awal:", error?.message);
     }
 
+    let invitation = null;
     if (values.send_invite) {
       try {
-        const link = await auth.generatePasswordResetLink(values.email);
-        console.log(`[invite] ${values.email} -> ${link}`);
+        const actionCodeSettings = process.env.PASSWORD_RESET_CONTINUE_URL
+          ? { url: process.env.PASSWORD_RESET_CONTINUE_URL, handleCodeInApp: false }
+          : undefined;
+        const link = await auth.generatePasswordResetLink(
+          values.email,
+          actionCodeSettings
+        );
+        invitation = await sendInvitationEmail({
+          to: values.email,
+          name: values.name,
+          resetLink: link,
+        });
       } catch (error) {
-        console.warn("[invite] gagal membuat link reset password:", error?.message);
+        console.warn("[invite] gagal membuat atau mengirim undangan:", error?.message);
+        invitation = {
+          sent: false,
+          skipped: false,
+          to: values.email,
+          error: error?.message || "Gagal membuat undangan.",
+        };
       }
     }
 
     const snapshot = await ref.get();
-    return { user: formatUser(snapshot, land) };
+    return {
+      user: formatUser(snapshot, land),
+      invitation,
+    };
   } catch (error) {
     if (createdAuth && authUser) {
       await auth.deleteUser(authUser.uid).catch(() => {});

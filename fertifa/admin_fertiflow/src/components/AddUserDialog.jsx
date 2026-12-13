@@ -250,7 +250,7 @@ export default function AddUserDialog({ users = [], onClose, onSaved }) {
       if (!data.user) {
         throw new Error("Respons server tidak memuat data pengguna baru.");
       }
-      onSaved(data.user);
+      onSaved(data.user, data.invitation);
     } catch (err) {
       savingRef.current = false;
       setError(
@@ -568,7 +568,7 @@ export default function AddUserDialog({ users = [], onClose, onSaved }) {
                 </button>
                 <div className="au-toggle-text">
                   <strong>Akses aktif</strong>
-                  <span>Pengguna bisa langsung memakai FertiFlow</span>
+                  <span>Akses akun setelah pengguna membuat kata sandi</span>
                 </div>
               </div>
 
