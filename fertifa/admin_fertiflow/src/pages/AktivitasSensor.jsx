@@ -186,7 +186,8 @@ const mapSensor = (sensor) => ({
   id: sensor.device,
   user: sensor.name,
   status: sensor.status || "Terhubung",
-  active: sensor.status !== "Nonaktif",
+  active: sensor.is_online === true,
+  updatedAt: sensor.updated_at || null,
   soilMoisture: Number(sensor.moisture) || 0,
   airTemp: Number(sensor.temp) || 0,
   airHumidity: Number(sensor.humidity) || 0,
@@ -238,12 +239,27 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
 
         const mapped = (data.sensors || []).map(mapSensor);
         setDevices(mapped);
+        setSelectedDevice((current) =>
+          current
+            ? mapped.find((device) => device.id === current.id) || current
+            : null
+        );
       } catch (err) {
         console.warn("Gagal memuat data sensor:", err);
       }
     };
 
     fetchSensors();
+    const intervalId = window.setInterval(fetchSensors, 5000);
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") fetchSensors();
+    };
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
   }, []);
 
   // Filter tabel berdasarkan pencarian nama atau ID perangkat
@@ -360,7 +376,7 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
           <div>
             <h3 className="pg-title">Semua perangkat</h3>
             <p className="pg-sub">
-              {devices.length} perangkat · {activeDevices.length} aktif · {filteredDevices.length} ditampilkan. Klik baris untuk melihat grafik sensor pengguna.
+              {devices.length} perangkat · {activeDevices.length} terhubung · {filteredDevices.length} ditampilkan. Data diperbarui otomatis setiap 5 detik.
             </p>
           </div>
         </div>
@@ -417,10 +433,18 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
                 >
                   <td className="cell-name">
                     {device.user}
-                    {device.active === false && (
+                    {device.status === "Nonaktif" ? (
                       <span className="pill pill--off" style={{ marginLeft: 8 }}>
                         <i className="pill-dot" />
                         Nonaktif
+                      </span>
+                    ) : (
+                      <span
+                        className={`pill ${device.active ? "" : "pill--off"}`}
+                        style={{ marginLeft: 8 }}
+                      >
+                        <i className="pill-dot" />
+                        {device.active ? "Online" : "Offline"}
                       </span>
                     )}
                   </td>
