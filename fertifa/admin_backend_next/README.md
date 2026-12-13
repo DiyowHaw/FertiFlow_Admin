@@ -55,7 +55,6 @@ FIREBASE_API_KEY=isi-web-api-key-di-sini
 ADMIN_EMAIL=admin2@fertiflow.id
 ADMIN_PASSWORD=password123
 REQUIRE_ADMIN_CLAIM=true
-SENSOR_API_KEY=gunakan-api-key-rahasia-untuk-esp32
 ```
 
 Jangan commit `serviceAccountKey.json` dan `.env.local` (sudah masuk
@@ -226,7 +225,6 @@ npm run test:email -- --dry
 - `POST /api/kirim-akurasi`
 - `GET /api/ambil-akurasi`
 - `GET /api/health`
-- `POST /api/sensor-readings` (penerimaan bacaan ESP32/perangkat sensor)
 
 Semua endpoint admin membutuhkan header:
 
@@ -235,32 +233,6 @@ Authorization: Bearer <Firebase ID token>
 ```
 
 Frontend sudah mengirim token ini otomatis lewat `src/lib/api.js`.
-
-## Integrasi perangkat ESP32
-
-Perangkat mengirim pembacaan terbaru ke endpoint:
-
-```http
-POST /api/sensor-readings
-Content-Type: application/json
-x-api-key: gunakan-api-key-rahasia-untuk-esp32
-```
-
-Contoh body:
-
-```json
-{
-  "device": "ESP32-A1F3",
-  "moisture": 42,
-  "temp": 27.5,
-  "humidity": 68,
-  "tandon": 75
-}
-```
-
-Kirim data saat perangkat berhasil membaca sensor. Nilai Firestore diperbarui
-otomatis dan admin akan mengambilnya kembali setiap 5 detik. Perangkat
-ditandai online selama menerima pembaruan dalam 2 menit terakhir.
 
 ## Catatan
 

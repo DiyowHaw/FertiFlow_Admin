@@ -4,7 +4,6 @@ import {
   formatJoined,
   initials,
   numberOrNull,
-  toIso,
 } from "./firestore-utils.js";
 import { SENSOR_PROFILES, buildHistory } from "./sample-data.js";
 
@@ -86,17 +85,9 @@ export function buildSensorRecord(user, index = 0) {
 
 export function formatSensorEntry(entry, user, index = 0) {
   const data = entry || buildSensorRecord(user, index);
-  const accessActive =
+  const active =
     user?.akses !== false &&
     String(data.status || "Terhubung").toLowerCase() !== "nonaktif";
-  const updatedAt = toIso(data.update_at || data.updated_at);
-  const updatedMs = updatedAt ? new Date(updatedAt).getTime() : 0;
-  const isOnline =
-    accessActive &&
-    updatedMs > 0 &&
-    Date.now() - updatedMs <= 2 * 60 * 1000;
-  const hasDevice = Boolean(user?.device || data.device);
-  const active = accessActive && hasDevice;
 
   const moisture = active
     ? numberOrNull(data.nilai_tanah) ??
@@ -132,17 +123,8 @@ export function formatSensorEntry(entry, user, index = 0) {
     id: index + 1,
     initials: initials(user?.name),
     name: user?.name || data.nama_pengguna || "",
-    device: user?.device || data.device || "-",
-    status:
-      !accessActive
-        ? "Nonaktif"
-        : !user?.device
-          ? "Tanpa perangkat"
-          : isOnline
-            ? "Terhubung"
-            : "Offline",
-    is_online: Boolean(user?.device) && isOnline,
-    updated_at: updatedAt,
+    device: data.device || user?.device || data.id_sensor || "",
+    status: active ? data.status || "Terhubung" : "Nonaktif",
     moisture,
     temp,
     humidity,
@@ -170,76 +152,6 @@ export async function getSensorEntriesForUser(userId) {
     .where("id_user", "==", userId)
     .get();
   return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-}
-
-export async function updateSensorReading(device, readings) {
-  const normalizedDevice = String(device || "").trim();
-  if (!normalizedDevice) return null;
-
-  const entries = await getSensorEntries();
-  const entry = entries.find((item) =>
-    String(item.device || item.id_sensor || "").trim() === normalizedDevice
-  );
-  if (!entry) return null;
-
-  const now = Timestamp.now();
-  const nowDate = now.toDate();
-  const moisture = Number(readings.moisture);
-  const temp = Number(readings.temp);
-  const humidity = Number(readings.humidity);
-  const tandon = Number(readings.tandon);
-
-  const history24h = Array.isArray(entry.history_24h) ? entry.history_24h : [];
-  const history7d = Array.isArray(entry.history_7d) ? entry.history_7d : [];
-  const time24h = nowDate.toLocaleTimeString("id-ID", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  const time7d = nowDate.toLocaleDateString("id-ID", {
-    day: "2-digit",
-    month: "short",
-  });
-
-  const next24h = [
-    ...history24h,
-    { time: time24h, soil: moisture, temp, air: humidity },
-  ].slice(-24);
-  const next7d = [
-    ...history7d,
-    { time: time7d, soil: moisture, temp, air: humidity },
-  ].slice(-7);
-
-  await getDb()
-    .collection(SENSORS)
-    .doc(entry.id)
-    .set(
-      {
-        sensor_tanah: `${moisture}%`,
-        sensor_suhu: `${temp.toFixed(1)}°C`,
-        sensor_udara: `${humidity}%`,
-        level_tandon: `${tandon}%`,
-        nilai_tanah: moisture,
-        nilai_suhu: temp,
-        nilai_udara: humidity,
-        nilai_tandon: tandon,
-        status: "Terhubung",
-        alert_count: moisture < 20 ? 1 : 0,
-        updated_label: "baru saja",
-        history_24h: next24h,
-        history_7d: next7d,
-        update_at: now,
-      },
-      { merge: true }
-    );
-
-  return {
-    device: normalizedDevice,
-    moisture,
-    temp,
-    humidity,
-    tandon,
-    updated_at: toIso(now),
-  };
 }
 
 async function commitOperations(operations) {
@@ -282,12 +194,13 @@ export function formatSensors(activeUsers, entries) {
   const byUser = new Map(entries.map((entry) => [entry.id_user, entry]));
 
   const sensors = activeUsers
+    .filter((user) => user.device)
     .map((user, index) =>
       formatSensorEntry(byUser.get(user.id), user, index)
     );
 
   const total = sensors.length;
-  const activeSensors = sensors.filter((item) => item.is_online === true);
+  const activeSensors = sensors.filter((item) => item.status !== "Nonaktif");
   const avgMoisture =
     activeSensors.length > 0
       ? Math.round(

@@ -183,15 +183,10 @@ function SensorChart({ data, timeframe }) {
 }
 
 const mapSensor = (sensor) => ({
-  deviceCode: sensor.device || "-",
-  id:
-    sensor.device && sensor.device !== "-"
-      ? sensor.device
-      : `pengguna-${sensor.id}-${sensor.name}`,
+  id: sensor.device,
   user: sensor.name,
   status: sensor.status || "Terhubung",
-  active: sensor.is_online === true,
-  updatedAt: sensor.updated_at || null,
+  active: sensor.status !== "Nonaktif",
   soilMoisture: Number(sensor.moisture) || 0,
   airTemp: Number(sensor.temp) || 0,
   airHumidity: Number(sensor.humidity) || 0,
@@ -243,27 +238,12 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
 
         const mapped = (data.sensors || []).map(mapSensor);
         setDevices(mapped);
-        setSelectedDevice((current) =>
-          current
-            ? mapped.find((device) => device.id === current.id) || current
-            : null
-        );
       } catch (err) {
         console.warn("Gagal memuat data sensor:", err);
       }
     };
 
     fetchSensors();
-    const intervalId = window.setInterval(fetchSensors, 5000);
-    const refreshWhenVisible = () => {
-      if (document.visibilityState === "visible") fetchSensors();
-    };
-    document.addEventListener("visibilitychange", refreshWhenVisible);
-
-    return () => {
-      window.clearInterval(intervalId);
-      document.removeEventListener("visibilitychange", refreshWhenVisible);
-    };
   }, []);
 
   // Filter tabel berdasarkan pencarian nama atau ID perangkat
@@ -380,7 +360,7 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
           <div>
             <h3 className="pg-title">Semua perangkat</h3>
             <p className="pg-sub">
-              {devices.length} perangkat · {activeDevices.length} terhubung · {filteredDevices.length} ditampilkan. Data diperbarui otomatis setiap 5 detik.
+              {devices.length} perangkat · {activeDevices.length} aktif · {filteredDevices.length} ditampilkan. Klik baris untuk melihat grafik sensor pengguna.
             </p>
           </div>
         </div>
@@ -437,26 +417,14 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
                 >
                   <td className="cell-name">
                     {device.user}
-                    {device.status === "Nonaktif" ? (
+                    {device.active === false && (
                       <span className="pill pill--off" style={{ marginLeft: 8 }}>
                         <i className="pill-dot" />
                         Nonaktif
                       </span>
-                    ) : (
-                      <span
-                        className={`pill ${device.active ? "" : "pill--off"}`}
-                        style={{ marginLeft: 8 }}
-                      >
-                        <i className="pill-dot" />
-                        {device.status === "Tanpa perangkat"
-                          ? "Tanpa perangkat"
-                          : device.active
-                            ? "Online"
-                            : "Offline"}
-                      </span>
                     )}
                   </td>
-                  <td className="cell-small">{device.deviceCode}</td>
+                  <td className="cell-small">{device.id}</td>
                   <td className="th-right">{device.soilMoisture}%</td>
                   <td className="th-right">{device.airTemp.toFixed(1)}°C</td>
                   <td className="th-right">{device.airHumidity}%</td>
@@ -503,7 +471,7 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
             </h2>
 
             <div className="ff-modal-subrow">
-              <span className="ff-modal-device-id">{selectedDevice.deviceCode}</span>
+              <span className="ff-modal-device-id">{selectedDevice.id}</span>
               <div className="ff-segmented-control" role="tablist" aria-label="Rentang waktu">
                 <button
                   type="button"
