@@ -20,5 +20,5 @@ export function proxy(request) {
 }
 
 export const config = {
-  matcher: "/api/:path*",
+  matcher: "/api/",
 };

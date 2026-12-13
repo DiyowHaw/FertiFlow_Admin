@@ -1,4 +1,4 @@
-import { getAdminAuth, getDb } from "@/lib/firebase-admin";
+import { getAdminAuth } from "@/lib/firebase-admin";
 import { fail, handleRouteError, readJson } from "@/lib/http";
 
 export async function POST(request) {
@@ -71,13 +71,6 @@ export async function POST(request) {
       );
     }
 
-    const adminSnap = await getDb()
-      .collection("admin")
-      .where("email", "==", decoded.email || "")
-      .limit(1)
-      .get();
-    const adminData = adminSnap.empty ? null : adminSnap.docs[0].data();
-
     return Response.json({
       message: "Login berhasil",
       token: data.idToken,
@@ -86,10 +79,21 @@ export async function POST(request) {
       user: {
         uid: decoded.uid,
         email: decoded.email,
-        name: adminData?.nama || "Admin FertiFlow",
+        name: "Admin FertiFlow",
       },
     });
   } catch (error) {
+    const message = String(error?.message || "");
+    if (
+      error?.code === 8 ||
+      message.includes("RESOURCE_EXHAUSTED") ||
+      message.toLowerCase().includes("quota exceeded")
+    ) {
+      return fail(
+        "Kuota Firebase Firestore habis. Periksa quota Firebase Console lalu coba lagi.",
+        503
+      );
+    }
     return handleRouteError(error);
   }
 }

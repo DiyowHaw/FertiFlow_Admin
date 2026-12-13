@@ -15,8 +15,12 @@ import {
 const csvCell = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
 
 /* Komponen Grafik SVG Interaktif di dalam Modal */
-function SensorChart({ data, timeframe }) {
+function SensorChart({ data = [], timeframe }) {
   const [hoveredIdx, setHoveredIdx] = useState(null);
+
+  if (!data.length) {
+    return <p className="empty">Belum ada riwayat data grafik untuk rentang waktu ini.</p>;
+  }
 
   const width = 760;
   const height = 225;
@@ -33,20 +37,29 @@ function SensorChart({ data, timeframe }) {
   };
 
   const getY = (val) => {
-    const clamped = Math.max(0, Math.min(100, val));
+    const clamped = Math.max(0, Math.min(100, Number(val) || 0));
     return padTop + plotH - (clamped / 100) * plotH;
   };
 
   const buildPath = (key) =>
     data
-      .map((item, idx) => `${idx === 0 ? "M" : "L"} ${getX(idx).toFixed(1)} ${getY(item[key]).toFixed(1)}`)
+      .map(
+        (item, idx) =>
+          `${idx === 0 ? "M" : "L"} ${getX(idx).toFixed(1)} ${getY(item[key]).toFixed(1)}`
+      )
       .join(" ");
 
   const yTicks = [0, 25, 50, 75, 100];
-  const xLabelIndices = timeframe === "24h" ? [0, 4, 8, 12, 16, 20] : data.map((_, i) => i);
+  const xLabelIndices =
+    timeframe === "24h" && data.length > 8
+      ? [0, 4, 8, 12, 16, 20].filter((idx) => idx < data.length)
+      : data.map((_, i) => i);
 
-  const activePoint = hoveredIdx !== null ? data[hoveredIdx] : null;
-  const activeX = hoveredIdx !== null ? getX(hoveredIdx) : 0;
+  const safeHoveredIdx =
+    hoveredIdx !== null && hoveredIdx < data.length ? hoveredIdx : null;
+  const activePoint = safeHoveredIdx !== null ? data[safeHoveredIdx] : null;
+  const activeX = safeHoveredIdx !== null ? getX(safeHoveredIdx) : 0;
+  const hitWidth = plotW / Math.max(data.length, 1);
 
   return (
     <div className="ff-chart-wrapper">
@@ -67,7 +80,12 @@ function SensorChart({ data, timeframe }) {
                 y2={y}
                 className="ff-chart-grid"
               />
-              <text x={padLeft - 10} y={y + 4} textAnchor="end" className="ff-chart-axis-text">
+              <text
+                x={padLeft - 10}
+                y={y + 4}
+                textAnchor="end"
+                className="ff-chart-axis-text"
+              >
                 {tick}
               </text>
             </g>
@@ -91,7 +109,7 @@ function SensorChart({ data, timeframe }) {
         })}
 
         {/* Garis vertikal saat hover */}
-        {hoveredIdx !== null && (
+        {safeHoveredIdx !== null && (
           <line
             x1={activeX}
             y1={padTop}
@@ -102,15 +120,33 @@ function SensorChart({ data, timeframe }) {
         )}
 
         {/* Kurva Data */}
-        <path d={buildPath("hum")} fill="none" stroke="var(--sky)" strokeWidth="2.2" strokeLinejoin="round" />
-        <path d={buildPath("soil")} fill="none" stroke="var(--brand)" strokeWidth="2.2" strokeLinejoin="round" />
-        <path d={buildPath("temp")} fill="none" stroke="var(--warn)" strokeWidth="2.2" strokeLinejoin="round" />
+        <path
+          d={buildPath("hum")}
+          fill="none"
+          stroke="var(--sky)"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+        <path
+          d={buildPath("soil")}
+          fill="none"
+          stroke="var(--brand)"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+        <path
+          d={buildPath("temp")}
+          fill="none"
+          stroke="var(--warn)"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
 
         {/* Titik pada setiap data */}
         {data.map((item, idx) => {
           const cx = getX(idx);
           const isLast = idx === data.length - 1;
-          const isHovered = idx === hoveredIdx;
+          const isHovered = idx === safeHoveredIdx;
           const radius = isLast || isHovered ? 5.2 : 3.4;
 
           return (
@@ -144,9 +180,9 @@ function SensorChart({ data, timeframe }) {
               />
               {/* Area tangkap interaksi kursor/sentuhan */}
               <rect
-                x={cx - plotW / data.length / 2}
+                x={cx - hitWidth / 2}
                 y={padTop}
-                width={plotW / data.length}
+                width={hitWidth}
                 height={plotH}
                 fill="transparent"
                 style={{ cursor: "pointer" }}
@@ -168,13 +204,16 @@ function SensorChart({ data, timeframe }) {
         >
           <div className="ff-tooltip-time">Pukul {activePoint.time}</div>
           <div className="ff-tooltip-row">
-            <span className="ff-dot ff-dot-green" /> Kelembapan tanah: <strong>{activePoint.soil}%</strong>
+            <span className="ff-dot ff-dot-green" /> Kelembapan tanah:{" "}
+            <strong>{Number(activePoint.soil || 0)}%</strong>
           </div>
           <div className="ff-tooltip-row">
-            <span className="ff-dot ff-dot-orange" /> Suhu udara: <strong>{activePoint.temp.toFixed(1)}°C</strong>
+            <span className="ff-dot ff-dot-orange" /> Suhu udara:{" "}
+            <strong>{Number(activePoint.temp || 0).toFixed(1)}°C</strong>
           </div>
           <div className="ff-tooltip-row">
-            <span className="ff-dot ff-dot-blue" /> Kelembapan udara: <strong>{activePoint.hum}%</strong>
+            <span className="ff-dot ff-dot-blue" /> Kelembapan udara:{" "}
+            <strong>{Number(activePoint.hum || 0)}%</strong>
           </div>
         </div>
       )}
@@ -182,35 +221,45 @@ function SensorChart({ data, timeframe }) {
   );
 }
 
-const mapSensor = (sensor) => ({
-  id: sensor.device,
-  user: sensor.name,
-  status: sensor.status || "Terhubung",
-  active: sensor.status !== "Nonaktif",
-  soilMoisture: Number(sensor.moisture) || 0,
-  airTemp: Number(sensor.temp) || 0,
-  airHumidity: Number(sensor.humidity) || 0,
-  tank: Number(sensor.tandon) || 0,
-  water7d: Number(sensor.water7d) || 0,
-  history24h: (sensor.history_24h || []).map((p) => ({
-    time: p.time,
-    soil: Number(p.soil) || 0,
-    temp: Number(p.temp) || 0,
-    hum: Number(p.air ?? p.hum) || 0,
-  })),
-  history7d: (sensor.history_7d || []).map((p) => ({
-    time: p.time,
-    soil: Number(p.soil) || 0,
-    temp: Number(p.temp) || 0,
-    hum: Number(p.air ?? p.hum) || 0,
-  })),
+const mapHistoryPoint = (p) => ({
+  time: p?.time || p?.label || "",
+  soil: Number(p?.soil ?? p?.tanah) || 0,
+  temp: Number(p?.temp ?? p?.suhu) || 0,
+  hum: Number(p?.air ?? p?.hum ?? p?.udara) || 0,
 });
+
+const mapSensor = (sensor, index = 0) => {
+  const status = sensor?.status || "Terhubung";
+  const isActive = String(status).toLowerCase() !== "nonaktif";
+  const deviceId = String(sensor?.device || sensor?.id_sensor || `device-${index + 1}`);
+
+  return {
+    rowKey: `${sensor?.id ?? index}-${deviceId}`,
+    id: deviceId,
+    user: sensor?.name || sensor?.nama_pengguna || "Pengguna",
+    status,
+    active: isActive,
+    soilMoisture: isActive ? Number(sensor?.moisture) || 0 : 0,
+    airTemp: isActive ? Number(sensor?.temp) || 0 : 0,
+    airHumidity: isActive ? Number(sensor?.humidity) || 0 : 0,
+    tank: isActive ? Number(sensor?.tandon) || 0 : 0,
+    water7d: isActive ? Number(sensor?.water7d) || 0 : 0,
+    history24h: Array.isArray(sensor?.history_24h)
+      ? sensor.history_24h.map(mapHistoryPoint)
+      : [],
+    history7d: Array.isArray(sensor?.history_7d)
+      ? sensor.history_7d.map(mapHistoryPoint)
+      : [],
+  };
+};
 
 export default function AktivitasSensor({ onNavigate, onLogout }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [timeframe, setTimeframe] = useState("24h");
   const [devices, setDevices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   // Tutup modal grafik dengan Escape dan kunci scroll latar.
   useEffect(() => {
@@ -230,20 +279,43 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
 
   // Ambil data sensor dari API Next.js + Firestore
   useEffect(() => {
+    let cancelled = false;
+
     const fetchSensors = async () => {
+      setLoading(true);
+      setError("");
+
       try {
         const res = await apiFetch("/admin/sensors");
-        if (!res.ok) throw new Error("Gagal mengambil data sensor");
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
 
-        const mapped = (data.sensors || []).map(mapSensor);
-        setDevices(mapped);
+        if (!res.ok) {
+          throw new Error(data?.message || "Gagal mengambil data sensor");
+        }
+
+        if (!cancelled) {
+          const mapped = (data.sensors || []).map(mapSensor);
+          setDevices(mapped);
+        }
       } catch (err) {
         console.warn("Gagal memuat data sensor:", err);
+        if (!cancelled) {
+          setError(
+            "Tidak bisa memuat data sensor dari API. Periksa koneksi server lalu muat ulang halaman."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     fetchSensors();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Filter tabel berdasarkan pencarian nama atau ID perangkat
@@ -252,8 +324,8 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
     if (!q) return devices;
     return devices.filter(
       (d) =>
-        d.user.toLowerCase().includes(q) ||
-        d.id.toLowerCase().includes(q)
+        String(d.user || "").toLowerCase().includes(q) ||
+        String(d.id || "").toLowerCase().includes(q)
     );
   }, [devices, searchQuery]);
 
@@ -265,7 +337,7 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
   // Ringkasan rata-rata hanya dari perangkat yang aktif
   const summary = useMemo(() => {
     if (activeDevices.length === 0) {
-      return { soil: 0, temp: 0, hum: 0, count: 0 };
+      return { soil: 0, temp: "0.0", hum: 0, count: 0 };
     }
     const soil =
       activeDevices.reduce((sum, d) => sum + d.soilMoisture, 0) /
@@ -284,11 +356,12 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
     };
   }, [activeDevices]);
 
-  // Ekspor data ke file CSV
+  // Ekspor data ke file CSV (dengan BOM UTF-8 agar simbol °C terbaca rapi di Excel)
   const handleDownloadCSV = () => {
     const headers = [
       "Pengguna",
       "Perangkat",
+      "Status",
       "Kelembapan Tanah (%)",
       "Suhu Udara (°C)",
       "Kelembapan Udara (%)",
@@ -297,23 +370,26 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
     const rows = filteredDevices.map((d) => [
       csvCell(d.user),
       csvCell(d.id),
+      csvCell(d.status),
       csvCell(`${d.soilMoisture}%`),
       csvCell(`${d.airTemp.toFixed(1)}°C`),
       csvCell(`${d.airHumidity}%`),
       csvCell(`${d.tank}%`),
     ]);
 
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const csvString = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob(["\uFEFF" + csvString], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
 
-    const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
+    link.href = url;
     link.setAttribute("download", "aktivitas-sensor-fertiflow.csv");
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const openDeviceModal = (device) => {
@@ -334,24 +410,36 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
 
       <div className="stats ff-sensor-stats">
         <article className="card stat stat--soil">
-          <span className="stat-icon" aria-hidden="true"><IconSoil /></span>
+          <span className="stat-icon" aria-hidden="true">
+            <IconSoil />
+          </span>
           <span className="stat-label">Kelembapan tanah</span>
           <strong className="stat-value">{summary.soil}%</strong>
-          <span className="stat-note">rata-rata {summary.count} perangkat aktif</span>
+          <span className="stat-note">
+            rata-rata {summary.count} perangkat aktif
+          </span>
         </article>
 
         <article className="card stat stat--temp">
-          <span className="stat-icon" aria-hidden="true"><IconTemp /></span>
+          <span className="stat-icon" aria-hidden="true">
+            <IconTemp />
+          </span>
           <span className="stat-label">Suhu udara</span>
           <strong className="stat-value">{summary.temp}°C</strong>
-          <span className="stat-note">rata-rata {summary.count} perangkat aktif</span>
+          <span className="stat-note">
+            rata-rata {summary.count} perangkat aktif
+          </span>
         </article>
 
         <article className="card stat stat--hum">
-          <span className="stat-icon" aria-hidden="true"><IconHum /></span>
+          <span className="stat-icon" aria-hidden="true">
+            <IconHum />
+          </span>
           <span className="stat-label">Kelembapan udara</span>
           <strong className="stat-value">{summary.hum}%</strong>
-          <span className="stat-note">rata-rata {summary.count} perangkat aktif</span>
+          <span className="stat-note">
+            rata-rata {summary.count} perangkat aktif
+          </span>
         </article>
       </div>
 
@@ -360,10 +448,29 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
           <div>
             <h3 className="pg-title">Semua perangkat</h3>
             <p className="pg-sub">
-              {devices.length} perangkat · {activeDevices.length} aktif · {filteredDevices.length} ditampilkan. Klik baris untuk melihat grafik sensor pengguna.
+              {devices.length} perangkat · {activeDevices.length} aktif ·{" "}
+              {filteredDevices.length} ditampilkan. Klik baris untuk melihat grafik
+              sensor pengguna.
             </p>
           </div>
         </div>
+
+        {error && (
+          <div
+            role="alert"
+            style={{
+              marginBottom: 16,
+              padding: "12px 14px",
+              borderRadius: 12,
+              background: "#fef2f2",
+              border: "1px solid #fecaca",
+              color: "#dc2626",
+              fontSize: 13.5,
+            }}
+          >
+            {error}
+          </div>
+        )}
 
         <div className="pg-toolbar">
           <label className="search">
@@ -380,6 +487,7 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
             type="button"
             className="btn-outline ff-csv-btn"
             onClick={handleDownloadCSV}
+            disabled={filteredDevices.length === 0}
           >
             <DownloadIcon />
             <span>Unduh CSV</span>
@@ -409,7 +517,7 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
             <tbody>
               {filteredDevices.map((device) => (
                 <tr
-                  key={device.id}
+                  key={device.rowKey}
                   tabIndex={0}
                   onClick={() => openDeviceModal(device)}
                   onKeyDown={(e) => e.key === "Enter" && openDeviceModal(device)}
@@ -434,7 +542,11 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
             </tbody>
           </table>
 
-          {filteredDevices.length === 0 && (
+          {loading && (
+            <p className="empty">Memuat data aktivitas sensor...</p>
+          )}
+
+          {!loading && filteredDevices.length === 0 && (
             <p className="empty">
               {devices.length === 0
                 ? "Belum ada data pengguna atau perangkat."
@@ -472,7 +584,11 @@ export default function AktivitasSensor({ onNavigate, onLogout }) {
 
             <div className="ff-modal-subrow">
               <span className="ff-modal-device-id">{selectedDevice.id}</span>
-              <div className="ff-segmented-control" role="tablist" aria-label="Rentang waktu">
+              <div
+                className="ff-segmented-control"
+                role="tablist"
+                aria-label="Rentang waktu"
+              >
                 <button
                   type="button"
                   role="tab"

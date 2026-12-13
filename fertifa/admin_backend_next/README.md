@@ -123,7 +123,7 @@ Kalau `firebaseConfigured` masih `false`, berarti `.env.local` atau
 File `../admin_fertiflow/.env.local` sudah diisi:
 
 ```env
-VITE_API_BASE_URL=http://127.0.0.1:3001/api
+VITE_API_BASE_URL=/api/
 ```
 
 Kalau baru mengubah file itu, restart Vite (`npm run dev`) supaya env terbaca.
